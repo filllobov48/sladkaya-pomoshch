@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Админ-панель — Сладкая помощь</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/admin.css" />
+</head>
+<body>
+  <div id="loginView" class="login-wrap">
+    <form id="loginForm" class="login-card">
+      <div class="login-badge">🎂 Сладкая помощь</div>
+      <h1>Вход для Наташи</h1>
+      <p>Введите пароль администратора, чтобы управлять заказами, каталогом и ценами.</p>
+      <div class="field-group">
+        <label for="adminPassword">Пароль</label>
+        <input type="password" id="adminPassword" required autocomplete="current-password" placeholder="••••••••" />
+      </div>
+      <p id="loginError" class="error-text hidden"></p>
+      <button type="submit" class="btn btn-primary btn-full">Войти</button>
+      <a href="/" class="back-home">← Вернуться на сайт</a>
+    </form>
+  </div>
+
+  <div id="adminApp" class="hidden">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/" class="brand">
+          <span class="brand-mark">🎂</span>
+          <span>
+            <strong class="brand-name">Сладкая помощь — Админка</strong>
+            <small class="brand-sub">Управление кондитерской</small>
+          </span>
+        </a>
+        <div class="admin-head-actions">
+          <a href="/" class="btn btn-secondary btn-sm">На сайт</a>
+          <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm">Выйти</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container admin-main">
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="orders">Заказы</button>
+        <button type="button" class="tab-btn" data-tab="products">Каталог</button>
+        <button type="button" class="tab-btn" data-tab="fillings">Начинки</button>
+        <button type="button" class="tab-btn" data-tab="settings">Настройки</button>
+      </div>
+
+      <!-- Orders -->
+      <section id="tab-orders" class="tab-panel">
+        <div class="panel-head">
+          <h2>Заказы</h2>
+          <select id="orderStatusFilter" class="compact-select">
+            <option value="all">Все статусы</option>
+            <option value="new">Новые</option>
+            <option value="confirmed">Подтверждённые</option>
+            <option value="in_progress">В работе</option>
+            <option value="ready">Готовые</option>
+            <option value="completed">Выданные</option>
+            <option value="cancelled">Отменённые</option>
+          </select>
+        </div>
+        <div id="ordersList" class="admin-list"></div>
+      </section>
+
+      <!-- Products -->
+      <section id="tab-products" class="tab-panel hidden">
+        <div class="panel-head">
+          <h2>Каталог десертов</h2>
+          <button type="button" id="addProductBtn" class="btn btn-primary btn-sm">+ Добавить десерт</button>
+        </div>
+        <div id="adminProductsList" class="admin-products-grid"></div>
+      </section>
+
+      <!-- Fillings -->
+      <section id="tab-fillings" class="tab-panel hidden">
+        <div class="panel-head">
+          <h2>Начинки для конструктора</h2>
+          <button type="button" id="addFillingBtn" class="btn btn-primary btn-sm">+ Добавить начинку</button>
+        </div>
+        <div id="adminFillingsList" class="admin-list"></div>
+      </section>
+
+      <!-- Settings -->
+      <section id="tab-settings" class="tab-panel hidden">
+        <div class="panel-head">
+          <h2>Настройки и контакты</h2>
+        </div>
+        <form id="settingsForm" class="settings-card">
+          <div class="two-cols">
+            <div class="field-group">
+              <label for="setBrandName">Название кондитерской</label>
+              <input type="text" id="setBrandName" name="brand_name" />
+            </div>
+            <div class="field-group">
+              <label for="setCity">Город</label>
+              <input type="text" id="setCity" name="city" />
+            </div>
+            <div class="field-group">
+              <label for="setPhone">Телефон</label>
+              <input type="text" id="setPhone" name="phone" />
+            </div>
+            <div class="field-group">
+              <label for="setTelegram">Telegram (без @)</label>
+              <input type="text" id="setTelegram" name="telegram_username" />
+            </div>
+            <div class="field-group">
+              <label for="setWhatsapp">WhatsApp (только цифры, с 7...)</label>
+              <input type="text" id="setWhatsapp" name="whatsapp_phone" />
+            </div>
+            <div class="field-group">
+              <label for="setPreorderDays">Предзаказ (дней)</label>
+              <input type="number" id="setPreorderDays" name="preorder_days" min="0" max="30" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="setDeliveryInfo">Условия доставки и самовывоза</label>
+            <textarea id="setDeliveryInfo" name="delivery_info" rows="3"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Сохранить настройки</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Product Modal -->
+  <div class="modal-backdrop hidden" id="productModal">
+    <form id="productForm" class="modal-card">
+      <div class="modal-head">
+        <h3 id="productModalTitle">Десерт</h3>
+        <button type="button" class="icon-btn" id="closeProductModal">✕</button>
+      </div>
+      <input type="hidden" id="prodId" />
+      <div class="two-cols">
+        <div class="field-group">
+          <label for="prodCategory">Категория</label>
+          <select id="prodCategory">
+            <option value="cakes">Торты на заказ</option>
+            <option value="bento">Бенто-торты</option>
+            <option value="trifles">Трайфлы и эклеры</option>
+            <option value="classics">Рулеты и классика</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="prodTitle">Название *</label>
+          <input type="text" id="prodTitle" required />
+        </div>
+        <div class="field-group">
+          <label for="prodPrice">Цена (₽) *</label>
+          <input type="number" id="prodPrice" required min="0" />
+        </div>
+        <div class="field-group">
+          <label for="prodUnit">Единица</label>
+          <input type="text" id="prodUnit" value="₽/кг" />
+        </div>
+        <div class="field-group">
+          <label for="prodWeight">Вес / количество</label>
+          <input type="text" id="prodWeight" value="от 1,5 кг" />
+        </div>
+        <div class="field-group">
+          <label for="prodActive">Статус</label>
+          <select id="prodActive">
+            <option value="1">Показывать на сайте</option>
+            <option value="0">Скрыт</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group">
+        <label for="prodDesc">Описание</label>
+        <textarea id="prodDesc" rows="2"></textarea>
+      </div>
+      <div class="field-group">
+        <label for="prodImageFile">Фотография (загрузить новую)</label>
+        <input type="file" id="prodImageFile" accept="image/*" />
+        <input type="hidden" id="prodImageUrl" />
+        <img id="prodImagePreview" class="upload-preview hidden" src="" alt="Превью" />
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Сохранить</button>
+    </form>
+  </div>
+
+  <!-- Filling Modal -->
+  <div class="modal-backdrop hidden" id="fillingModal">
+    <form id="fillingForm" class="modal-card">
+      <div class="modal-head">
+        <h3 id="fillingModalTitle">Начинка</h3>
+        <button type="button" class="icon-btn" id="closeFillingModal">✕</button>
+      </div>
+      <input type="hidden" id="fillId" />
+      <div class="field-group">
+        <label for="fillName">Название *</label>
+        <input type="text" id="fillName" required />
+      </div>
+      <div class="field-group">
+        <label for="fillDesc">Описание</label>
+        <textarea id="fillDesc" rows="2"></textarea>
+      </div>
+      <div class="two-cols">
+        <div class="field-group">
+          <label for="fillTags">Теги (через запятую)</label>
+          <input type="text" id="fillTags" placeholder="Ягоды,Крем-чиз" />
+        </div>
+        <div class="field-group">
+          <label for="fillExtra">Доплата (₽/кг)</label>
+          <input type="number" id="fillExtra" value="0" min="0" />
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Сохранить начинку</button>
+    </form>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script type="module" src="/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,462 @@
+const state = {
+  products: [],
+  fillings: [],
+  settings: {},
+  gallery: [],
+  activeCategory: 'all',
+  cart: JSON.parse(localStorage.getItem('sp_cart') || '[]'),
+  constructorFormat: 'cake',
+  lastOrderText: ''
+};
+
+const FORMAT_CONFIG = {
+  cake: { label: 'Торт на заказ', basePrice: 1500, hasWeight: true, unit: 'кг' },
+  bento: { label: 'Бенто-торт (~0,5 кг)', basePrice: 1200, hasWeight: false, unit: 'шт' },
+  roll: { label: 'Меренговый рулет (~0,5 кг)', basePrice: 1000, hasWeight: false, unit: 'шт' },
+  trifles: { label: 'Трайфлы / капкейки (9 шт)', basePrice: 1800, hasWeight: false, unit: 'набор' }
+};
+
+function showToast(text) {
+  const el = document.getElementById('toast');
+  el.textContent = text;
+  el.classList.remove('hidden');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+}
+
+function saveCart() {
+  localStorage.setItem('sp_cart', JSON.stringify(state.cart));
+  updateCartBadge();
+}
+
+function updateCartBadge() {
+  const count = state.cart.reduce((sum, item) => sum + item.quantity, 0);
+  document.getElementById('cartBadge').textContent = String(count);
+}
+
+function addToCart(item) {
+  const existing = state.cart.find(
+    (c) => c.title === item.title && c.details === item.details && c.price === item.price
+  );
+  if (existing) {
+    existing.quantity += item.quantity || 1;
+  } else {
+    state.cart.push({
+      title: item.title,
+      price: item.price,
+      quantity: item.quantity || 1,
+      details: item.details || ''
+    });
+  }
+  saveCart();
+  renderCart();
+  showToast(`Добавлено: ${item.title}`);
+}
+
+function renderProducts() {
+  const grid = document.getElementById('productsGrid');
+  const filtered =
+    state.activeCategory === 'all'
+      ? state.products
+      : state.products.filter((p) => p.category === state.activeCategory);
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<p>В этой категории пока нет десертов.</p>';
+    return;
+  }
+
+  grid.innerHTML = filtered
+    .map(
+      (p) => `
+      <article class="product-card">
+        <div class="product-media">
+          <img src="${p.image_url || '/uploads/cake-strawberry-pistachio.jpg'}" alt="${escapeHtml(p.title)}" loading="lazy" />
+          <span class="weight-tag">${escapeHtml(p.weight_info)}</span>
+        </div>
+        <div class="product-body">
+          <h3>${escapeHtml(p.title)}</h3>
+          <p>${escapeHtml(p.description)}</p>
+          <div class="product-foot">
+            <span class="price">${p.price} ${escapeHtml(p.unit)}</span>
+            <button type="button" class="btn btn-primary btn-sm" data-add-id="${p.id}">В корзину</button>
+          </div>
+        </div>
+      </article>
+    `
+    )
+    .join('');
+
+  grid.querySelectorAll('[data-add-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const prod = state.products.find((p) => p.id === Number(btn.dataset.addId));
+      if (!prod) return;
+      addToCart({
+        title: prod.title,
+        price: prod.price,
+        quantity: 1,
+        details: `${prod.weight_info} (${prod.unit})`
+      });
+    });
+  });
+}
+
+function renderFillings() {
+  const grid = document.getElementById('fillingsGrid');
+  const select = document.getElementById('fillingSelect');
+
+  grid.innerHTML = state.fillings
+    .map((f) => {
+      const tags = (f.tags || '')
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean)
+        .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
+        .join('');
+      return `
+        <article class="filling-card">
+          <h3>${escapeHtml(f.name)}</h3>
+          <div class="filling-tags">${tags}</div>
+          <p>${escapeHtml(f.description)}</p>
+          <button type="button" class="btn btn-secondary btn-sm" data-pick-filling="${escapeHtml(f.name)}">
+            Выбрать в конструкторе
+          </button>
+        </article>
+      `;
+    })
+    .join('');
+
+  select.innerHTML =
+    state.fillings
+      .map(
+        (f) =>
+          `<option value="${escapeHtml(f.name)}" data-extra="${f.extra_price || 0}">${escapeHtml(f.name)}${
+            f.extra_price ? ` (+${f.extra_price} ₽/кг)` : ''
+          }</option>`
+      )
+      .join('') + '<option value="__custom__" data-extra="0">Собрать свой вкус (бисквит + крем + прослойка)</option>';
+
+  grid.querySelectorAll('[data-pick-filling]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      select.value = btn.dataset.pickFilling;
+      select.dispatchEvent(new Event('change'));
+      document.getElementById('constructor').scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+}
+
+function renderGallery() {
+  const grid = document.getElementById('galleryGrid');
+  const items = state.gallery.slice(0, 12);
+  grid.innerHTML = items
+    .map(
+      (src) => `
+      <div class="gallery-item" data-zoom="${src}">
+        <img src="${src}" alt="Работа Наташи" loading="lazy" />
+      </div>
+    `
+    )
+    .join('');
+
+  grid.querySelectorAll('[data-zoom]').forEach((el) => {
+    el.addEventListener('click', () => {
+      document.getElementById('lightboxImg').src = el.dataset.zoom;
+      document.getElementById('lightbox').classList.remove('hidden');
+    });
+  });
+}
+
+function applySettings() {
+  const s = state.settings;
+  if (s.brand_name) document.getElementById('headerBrandName').textContent = s.brand_name;
+  if (s.hero_image) document.getElementById('heroImage').src = s.hero_image;
+  if (s.delivery_info) document.getElementById('deliveryInfoText').textContent = s.delivery_info;
+  if (s.city) document.getElementById('contactCity').textContent = s.city;
+  if (s.preorder_days) document.getElementById('preorderDaysText').textContent = s.preorder_days;
+
+  const phoneEl = document.getElementById('contactPhone');
+  if (s.phone) {
+    phoneEl.textContent = s.phone;
+    phoneEl.href = `tel:${s.phone.replace(/[^\d+]/g, '')}`;
+  }
+
+  const tgBtn = document.getElementById('contactTelegramBtn');
+  if (s.telegram_username) {
+    tgBtn.href = `https://t.me/${s.telegram_username.replace(/^@/, '')}`;
+  }
+
+  const waBtn = document.getElementById('contactWhatsappBtn');
+  if (s.whatsapp_phone) {
+    waBtn.href = `https://wa.me/${s.whatsapp_phone.replace(/\D/g, '')}`;
+  }
+
+  const days = Math.max(0, Number(s.preorder_days) || 2);
+  const minDate = new Date(Date.now() + days * 86400000).toISOString().split('T')[0];
+  document.getElementById('constructorDate').min = minDate;
+  document.getElementById('orderDate').min = minDate;
+}
+
+function updateConstructorSummary() {
+  const cfg = FORMAT_CONFIG[state.constructorFormat];
+  const weight = Number(document.getElementById('weightRange').value);
+  const fillingSelect = document.getElementById('fillingSelect');
+  const selectedOpt = fillingSelect.options[fillingSelect.selectedIndex];
+  const extraPerKg = selectedOpt ? Number(selectedOpt.dataset.extra || 0) : 0;
+
+  const isCustom = fillingSelect.value === '__custom__';
+  document.getElementById('customCombo').classList.toggle('hidden', !isCustom);
+  document.getElementById('weightGroup').classList.toggle('hidden', !cfg.hasWeight);
+  document.getElementById('weightLabel').textContent = `${weight} кг`;
+
+  const fillingText = isCustom
+    ? `${document.getElementById('biscuitSelect').value} / ${document.getElementById('creamSelect').value} / ${document.getElementById('layerSelect').value}`
+    : fillingSelect.value || 'По выбору';
+
+  const price = cfg.hasWeight ? Math.round((cfg.basePrice + extraPerKg) * weight) : cfg.basePrice;
+  const dateVal = document.getElementById('constructorDate').value;
+  const inscription = document.getElementById('inscriptionInput').value.trim();
+
+  const rows = [
+    ['Формат', cfg.label],
+    cfg.hasWeight ? ['Вес', `${weight} кг`] : null,
+    ['Начинка', fillingText],
+    dateVal ? ['Дата', dateVal] : null,
+    inscription ? ['Надпись', inscription] : null
+  ].filter(Boolean);
+
+  document.getElementById('constructorSummaryList').innerHTML = rows
+    .map(([k, v]) => `<li><span>${escapeHtml(k)}</span><strong>${escapeHtml(v)}</strong></li>`)
+    .join('');
+
+  document.getElementById('constructorPrice').textContent = `${price.toLocaleString('ru-RU')} ₽`;
+  return { cfg, weight, fillingText, price, dateVal, inscription };
+}
+
+function renderCart() {
+  const container = document.getElementById('cartItemsContainer');
+  const form = document.getElementById('checkoutForm');
+  const successBox = document.getElementById('orderSuccessBox');
+  successBox.classList.add('hidden');
+
+  if (state.cart.length === 0) {
+    container.innerHTML = '<p>Корзина пока пуста. Добавьте десерт из каталога или соберите свой торт!</p>';
+    form.classList.add('hidden');
+    return;
+  }
+
+  form.classList.remove('hidden');
+  container.innerHTML = state.cart
+    .map(
+      (item, idx) => `
+      <div class="cart-item">
+        <div class="cart-item-top">
+          <span>${escapeHtml(item.title)}</span>
+          <span>${(item.price * item.quantity).toLocaleString('ru-RU')} ₽</span>
+        </div>
+        ${item.details ? `<div class="cart-item-details">${escapeHtml(item.details)}</div>` : ''}
+        <div class="cart-item-controls">
+          <div class="qty-box">
+            <button type="button" data-qty-minus="${idx}">−</button>
+            <span>${item.quantity}</span>
+            <button type="button" data-qty-plus="${idx}">+</button>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" data-remove="${idx}">Удалить</button>
+        </div>
+      </div>
+    `
+    )
+    .join('');
+
+  const total = state.cart.reduce((s, i) => s + i.price * i.quantity, 0);
+  document.getElementById('cartTotalPrice').textContent = `${total.toLocaleString('ru-RU')} ₽`;
+
+  container.querySelectorAll('[data-qty-minus]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const i = Number(b.dataset.qtyMinus);
+      if (state.cart[i].quantity > 1) state.cart[i].quantity -= 1;
+      else state.cart.splice(i, 1);
+      saveCart();
+      renderCart();
+    })
+  );
+  container.querySelectorAll('[data-qty-plus]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const i = Number(b.dataset.qtyPlus);
+      state.cart[i].quantity += 1;
+      saveCart();
+      renderCart();
+    })
+  );
+  container.querySelectorAll('[data-remove]').forEach((b) =>
+    b.addEventListener('click', () => {
+      state.cart.splice(Number(b.dataset.remove), 1);
+      saveCart();
+      renderCart();
+    })
+  );
+}
+
+function openCart() {
+  document.getElementById('cartBackdrop').classList.remove('hidden');
+  document.getElementById('cartDrawer').classList.remove('hidden');
+  renderCart();
+}
+
+function closeCart() {
+  document.getElementById('cartBackdrop').classList.add('hidden');
+  document.getElementById('cartDrawer').classList.add('hidden');
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+async function init() {
+  try {
+    const res = await fetch('/api/storefront');
+    const data = await res.json();
+    state.products = data.products || [];
+    state.fillings = data.fillings || [];
+    state.settings = data.settings || {};
+    state.gallery = data.gallery || [];
+
+    applySettings();
+    renderProducts();
+    renderFillings();
+    renderGallery();
+    updateConstructorSummary();
+    updateCartBadge();
+  } catch (err) {
+    console.error(err);
+    showToast('Не удалось загрузить каталог');
+  }
+
+  document.querySelectorAll('#categoryTabs .tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#categoryTabs .tab-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.activeCategory = btn.dataset.category;
+      renderProducts();
+    });
+  });
+
+  document.querySelectorAll('#formatPills .pill-choice').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#formatPills .pill-choice').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.constructorFormat = btn.dataset.format;
+      updateConstructorSummary();
+    });
+  });
+
+  ['weightRange', 'fillingSelect', 'biscuitSelect', 'creamSelect', 'layerSelect', 'constructorDate', 'inscriptionInput'].forEach(
+    (id) => document.getElementById(id).addEventListener('input', updateConstructorSummary)
+  );
+
+  document.getElementById('constructorForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const info = updateConstructorSummary();
+    const decor = document.getElementById('decorInput').value.trim();
+    const detailsParts = [
+      info.cfg.hasWeight ? `Вес: ${info.weight} кг` : null,
+      `Начинка: ${info.fillingText}`,
+      info.dateVal ? `Дата: ${info.dateVal}` : null,
+      info.inscription ? `Надпись: «${info.inscription}»` : null,
+      decor ? `Декор: ${decor}` : null
+    ].filter(Boolean);
+
+    addToCart({
+      title: `Конструктор: ${info.cfg.label}`,
+      price: info.price,
+      quantity: 1,
+      details: detailsParts.join(' • ')
+    });
+
+    if (info.dateVal && !document.getElementById('orderDate').value) {
+      document.getElementById('orderDate').value = info.dateVal;
+    }
+  });
+
+  document.getElementById('openCartBtn').addEventListener('click', openCart);
+  document.getElementById('closeCartBtn').addEventListener('click', closeCart);
+  document.getElementById('cartBackdrop').addEventListener('click', closeCart);
+
+  document.getElementById('lightboxClose').addEventListener('click', () =>
+    document.getElementById('lightbox').classList.add('hidden')
+  );
+  document.getElementById('lightbox').addEventListener('click', (e) => {
+    if (e.target.id === 'lightbox') e.target.classList.add('hidden');
+  });
+
+  document.querySelectorAll('input[name="deliveryType"]').forEach((r) => {
+    r.addEventListener('change', () => {
+      const isDelivery = document.querySelector('input[name="deliveryType"]:checked').value === 'delivery';
+      document.getElementById('addressGroup').classList.toggle('hidden', !isDelivery);
+    });
+  });
+
+  document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const submitBtn = document.getElementById('submitOrderBtn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Отправка...';
+
+    try {
+      const payload = {
+        customer_name: document.getElementById('customerName').value.trim(),
+        customer_phone: document.getElementById('customerPhone').value.trim(),
+        event_date: document.getElementById('orderDate').value,
+        delivery_type: document.querySelector('input[name="deliveryType"]:checked').value,
+        address: document.getElementById('orderAddress').value.trim(),
+        comment: document.getElementById('orderComment').value.trim(),
+        items: state.cart
+      };
+
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Ошибка оформления заказа');
+
+      state.cart = [];
+      saveCart();
+      state.lastOrderText = data.message_text || '';
+
+      document.getElementById('cartItemsContainer').innerHTML = '';
+      document.getElementById('checkoutForm').classList.add('hidden');
+      document.getElementById('successOrderNumber').textContent = data.order.order_number;
+
+      const tgLink = document.getElementById('successTelegramLink');
+      tgLink.href = data.telegram_link || '#';
+      tgLink.classList.toggle('hidden', !data.telegram_link);
+
+      const waLink = document.getElementById('successWhatsappLink');
+      waLink.href = data.whatsapp_link || '#';
+      waLink.classList.toggle('hidden', !data.whatsapp_link);
+
+      document.getElementById('orderSuccessBox').classList.remove('hidden');
+      showToast('Заказ отправлен!');
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Отправить заявку';
+    }
+  });
+
+  document.getElementById('copyOrderTextBtn').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(state.lastOrderText);
+      showToast('Текст заказа скопирован');
+    } catch {
+      showToast('Не удалось скопировать');
+    }
+  });
+}
+
+init();
