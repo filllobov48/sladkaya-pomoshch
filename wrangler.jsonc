@@ -11,7 +11,7 @@
     {
       "binding": "DB",
       "database_name": "sladkaya-pomoshch-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+      "database_id": "27ff8a73-65fa-4744-ae2f-82132f69350f"
     }
   ],
   "observability": {
