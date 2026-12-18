@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sladkaya-pomoshch",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-18",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sladkaya-pomoshch-db",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+  // Секреты (ADMIN_PASSWORD, SESSION_SECRET, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID)
+  // задаются в Cloudflare Dashboard -> Workers -> Settings -> Variables and Secrets
+  // или через `wrangler secret put ADMIN_PASSWORD`
+}
