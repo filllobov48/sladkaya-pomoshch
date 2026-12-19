@@ -250,11 +250,16 @@ function renderExtras() {
 function openMaxContact(withOrderText = false) {
   if (withOrderText && state.lastOrderText) {
     navigator.clipboard?.writeText(state.lastOrderText).catch(() => {});
-    showToast('Текст заказа скопирован — вставьте в чат MAX');
   }
-  const url = (state.settings && state.settings.max_url || '').trim();
+  const url = ((state.settings && state.settings.max_url) || '').trim();
   if (url) {
+    if (withOrderText) showToast('Текст заказа скопирован — вставьте в чат MAX');
     window.open(url, '_blank', 'noopener');
+    return;
+  }
+  if (withOrderText && state.lastOrderText) {
+    showToast('Открываю MAX с готовым текстом заказа');
+    window.open(`https://max.ru/:share?text=${encodeURIComponent(state.lastOrderText)}`, '_blank', 'noopener');
     return;
   }
   const qr = resolveAssetUrl((state.settings && state.settings.max_qr_image) || 'uploads/max-qr.jpg');
@@ -815,6 +820,9 @@ async function init() {
       state.cart = [];
       saveCart();
       state.lastOrderText = data.message_text || '';
+      if (state.lastOrderText) {
+        navigator.clipboard?.writeText(state.lastOrderText).catch(() => {});
+      }
 
       document.getElementById('cartItemsContainer').innerHTML = '';
       document.getElementById('checkoutForm').classList.add('hidden');
@@ -822,7 +830,7 @@ async function init() {
 
       const successNote = document.querySelector('#orderSuccessBox p');
       if (successNote && state.staticMode) {
-        successNote.textContent = 'Нажмите кнопку Telegram или WhatsApp ниже, чтобы сразу отправить готовый текст заказа Наталье.';
+        successNote.textContent = 'Нажмите «Отправить заказ в MAX» ниже — откроется MAX с готовым текстом заказа (также текст уже скопирован в буфер).';
       }
 
       const tgLink = document.getElementById('successTelegramLink');
