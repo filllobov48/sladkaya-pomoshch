@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Сладкая помощь — домашние торты и десерты от Наташи</title>
-  <meta name="description" content="Домашние торты на заказ, бенто-торты, трайфлы, меренговые рулеты и эклеры от Наташи. Натуральные ингредиенты и точность как в МЧС!" />
+  <title>Сладкая помощь — домашние торты и десерты от Натальи</title>
+  <meta name="description" content="Домашние торты на заказ, бенто-торты, трайфлы, меренговые рулеты и эклеры от Натальи. Натуральные ингредиенты и точность как в МЧС!" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -14,20 +14,20 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="#" class="brand">
-        <span class="brand-mark" aria-hidden="true">🎂</span>
+        <span class="brand-mark" id="headerBrandMark" aria-hidden="true">🎂</span>
         <span>
           <strong class="brand-name" id="headerBrandName">Сладкая помощь</strong>
-          <small class="brand-sub">домашняя кондитерская Наташи</small>
+          <small class="brand-sub" id="headerBrandSub">домашняя кондитерская Натальи</small>
         </span>
       </a>
 
       <nav class="nav-links" aria-label="Навигация">
-        <a href="#catalog">Каталог</a>
-        <a href="#fillings">Начинки</a>
-        <a href="#constructor">Конструктор</a>
-        <a href="#gallery">Работы</a>
-        <a href="#about">О Наташе</a>
-        <a href="#contacts">Контакты</a>
+        <a href="#catalog" id="navCatalog">Каталог</a>
+        <a href="#fillings" id="navFillings">Начинки</a>
+        <a href="#constructor" id="navConstructor">Конструктор</a>
+        <a href="#gallery" id="navGallery">Работы</a>
+        <a href="#about" id="navAbout">О Наталье</a>
+        <a href="#contacts" id="navContacts">Контакты</a>
       </nav>
 
       <button class="cart-trigger" id="openCartBtn" type="button" aria-label="Открыть корзину">
@@ -38,21 +38,21 @@
     </div>
   </header>
 
-  <main>
-    <section class="hero">
+  <main id="siteMain">
+    <section class="hero" data-section="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <div class="pill-badge">🚒 112% натуральных ингредиентов и точность ко времени</div>
-          <h1>Сладкая помощь<br /><span>от Наташи</span></h1>
-          <p class="hero-lead">
+          <div class="pill-badge" id="heroBadge">🚒 112% натуральных ингредиентов и точность ко времени</div>
+          <h1><span id="heroTitleLine1">Сладкая помощь</span><br /><span id="heroTitleLine2">от Натальи</span></h1>
+          <p class="hero-lead" id="heroLead">
             Днём я спасаю людей в МЧС, а в свободное время спасаю ваши праздники.
             Пеку нежные домашние торты, бенто, трайфлы и меренговые рулеты из натуральных сливок, сливочного масла и свежих ягод.
           </p>
           <div class="hero-actions">
-            <a href="#catalog" class="btn btn-primary">Выбрать десерт</a>
-            <a href="#constructor" class="btn btn-secondary">Собрать свой торт</a>
+            <a href="#catalog" class="btn btn-primary" id="heroPrimaryBtn">Выбрать десерт</a>
+            <a href="#constructor" class="btn btn-secondary" id="heroSecondaryBtn">Собрать свой торт</a>
           </div>
-          <div class="hero-stats">
+          <div class="hero-stats" id="heroStats">
             <div><strong>от 1500 ₽</strong><span>за 1 кг торта</span></div>
             <div><strong>от 1000 ₽</strong><span>меренговый рулет</span></div>
             <div><strong>от 2 дней</strong><span>бережный предзаказ</span></div>
@@ -61,31 +61,31 @@
 
         <div class="hero-visual">
           <div class="hero-photo-frame">
-            <img id="heroImage" src="./uploads/cake-strawberry-pistachio.jpg" alt="Домашний торт от Наташи" />
+            <img id="heroImage" src="./uploads/cake-strawberry-pistachio.jpg" alt="Домашний торт от Натальи" />
           </div>
           <div class="floating-note">
-            <span>🍓</span>
+            <span id="heroFloatingIcon">🍓</span>
             <div>
-              <strong>Свежие ягоды и крем-чиз</strong>
-              <small>Без маргарина и растительных сливок</small>
+              <strong id="heroFloatingTitle">Свежие ягоды и крем-чиз</strong>
+              <small id="heroFloatingSub">Без маргарина и растительных сливок</small>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section about-section" id="about">
+    <section class="section about-section" id="about" data-section="about">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Немного обо мне</span>
-          <h2>Почему «Сладкая помощь»?</h2>
-          <p>
-            Меня зовут Наташа, я работаю в МЧС. Там научилась главному: не подводить, держать слово и всё делать на совесть.
+          <span class="eyebrow" id="aboutEyebrow">Немного обо мне</span>
+          <h2 id="aboutTitle">Почему «Сладкая помощь»?</h2>
+          <p id="aboutLead">
+            Меня зовут Наталья, я работаю в МЧС. Там научилась главному: не подводить, держать слово и всё делать на совесть.
             Эти же правила перенесла на свою кухню — чтобы ваш праздник прошёл идеально.
           </p>
         </div>
 
-        <div class="pillars-grid">
+        <div class="pillars-grid" id="aboutPillarsGrid">
           <article class="pillar-card">
             <div class="pillar-icon">⏱️</div>
             <h3>Точно ко времени</h3>
@@ -110,12 +110,12 @@
       </div>
     </section>
 
-    <section class="section" id="catalog">
+    <section class="section" id="catalog" data-section="catalog">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Меню кондитерской</span>
-          <h2>Каталог десертов</h2>
-          <p>Выберите готовый вариант или соберите свой идеальный вкус в конструкторе ниже.</p>
+          <span class="eyebrow" id="catalogEyebrow">Меню кондитерской</span>
+          <h2 id="catalogTitle">Каталог десертов</h2>
+          <p id="catalogLead">Выберите готовый вариант или соберите свой идеальный вкус в конструкторе ниже.</p>
         </div>
 
         <div class="category-tabs" id="categoryTabs" role="tablist">
@@ -130,25 +130,25 @@
       </div>
     </section>
 
-    <section class="section fillings-section" id="fillings">
+    <section class="section fillings-section" id="fillings" data-section="fillings">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Внутри самое вкусное</span>
-          <h2>Популярные начинки</h2>
-          <p>Нажмите на любую начинку, чтобы сразу выбрать её в конструкторе торта.</p>
+          <span class="eyebrow" id="fillingsEyebrow">Внутри самое вкусное</span>
+          <h2 id="fillingsTitle">Популярные начинки</h2>
+          <p id="fillingsLead">Нажмите на любую начинку, чтобы сразу выбрать её в конструкторе торта.</p>
         </div>
 
         <div class="fillings-grid" id="fillingsGrid"></div>
       </div>
     </section>
 
-    <section class="section" id="constructor">
+    <section class="section" id="constructor" data-section="constructor">
       <div class="container">
         <div class="constructor-box">
           <div class="section-head left">
-            <span class="eyebrow">Соберите свой десерт</span>
-            <h2>Конструктор торта</h2>
-            <p>Настройте формат, начинку, вес и надпись — цена посчитается автоматически.</p>
+            <span class="eyebrow" id="constructorEyebrow">Соберите свой десерт</span>
+            <h2 id="constructorTitle">Конструктор торта</h2>
+            <p id="constructorLead">Настройте формат, начинку, вес и надпись — цена посчитается автоматически.</p>
           </div>
 
           <form id="constructorForm" class="constructor-grid">
@@ -241,7 +241,7 @@
                 <span>Примерная стоимость</span>
                 <strong id="constructorPrice">3 200 ₽</strong>
               </div>
-              <p class="summary-note">Точную стоимость и детали декора Наташа подтвердит после заявки.</p>
+              <p class="summary-note" id="constructorSummaryNote">Точную стоимость и детали декора Наталья подтвердит после заявки.</p>
               <button type="submit" class="btn btn-primary btn-full">Добавить в корзину</button>
             </aside>
           </form>
@@ -249,22 +249,22 @@
       </div>
     </section>
 
-    <section class="section gallery-section" id="gallery">
+    <section class="section gallery-section" id="gallery" data-section="gallery">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Живые фотографии</span>
-          <h2>Работы Наташи</h2>
-          <p>Все торты и десерты на фото приготовлены вручную. Нажмите на фото, чтобы рассмотреть поближе.</p>
+          <span class="eyebrow" id="galleryEyebrow">Живые фотографии</span>
+          <h2 id="galleryTitle">Работы Натальи</h2>
+          <p id="galleryLead">Все торты и десерты на фото приготовлены вручную. Нажмите на фото, чтобы рассмотреть поближе.</p>
         </div>
         <div class="gallery-grid" id="galleryGrid"></div>
       </div>
     </section>
 
-    <section class="section contacts-section" id="contacts">
+    <section class="section contacts-section" id="contacts" data-section="contacts">
       <div class="container contacts-grid">
         <div class="contacts-card">
-          <span class="eyebrow">Доставка и связь</span>
-          <h2>Как получить заказ</h2>
+          <span class="eyebrow" id="contactsEyebrow">Доставка и связь</span>
+          <h2 id="contactsTitle">Как получить заказ</h2>
           <p id="deliveryInfoText">Самовывоз или бережная доставка по городу.</p>
           <div class="contact-rows">
             <div><span>📍 Город:</span> <strong id="contactCity">—</strong></div>
@@ -276,9 +276,9 @@
           </div>
         </div>
         <div class="contacts-note-card">
-          <h3>Подсказка по предзаказу</h3>
+          <h3 id="contactsNoteTitle">Подсказка по предзаказу</h3>
           <p>Чтобы бисквиты успели отдохнуть, а ягоды были самыми свежими, лучше оформлять заказ за <strong id="preorderDaysText">2</strong> дня до праздника.</p>
-          <p>Если торт нужен срочно — напишите в Telegram или WhatsApp, постараюсь помочь!</p>
+          <p id="contactsNoteText2">Если торт нужен срочно — напишите в Telegram или WhatsApp, постараюсь помочь!</p>
         </div>
       </div>
     </section>
@@ -286,8 +286,8 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>© «Сладкая помощь» — домашняя кондитерская Наташи</span>
-      <a href="/admin" class="admin-link">Вход для Наташи</a>
+      <span id="footerCopyright">© «Сладкая помощь» — домашняя кондитерская Натальи</span>
+      <a href="./admin.html" class="admin-link" id="adminLink">Вход для Натальи</a>
     </div>
   </footer>
 
@@ -341,7 +341,7 @@
       <div id="orderSuccessBox" class="order-success hidden">
         <div class="success-icon">🎉</div>
         <h4>Заявка <span id="successOrderNumber"></span> принята!</h4>
-        <p>Наташа получила ваш заказ и скоро свяжется для подтверждения.</p>
+        <p>Наталья получила ваш заказ и скоро свяжется для подтверждения.</p>
         <div class="success-actions">
           <a id="successTelegramLink" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-full">Продублировать в Telegram</a>
           <a id="successWhatsappLink" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-full">Написать в WhatsApp</a>

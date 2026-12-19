@@ -3,6 +3,7 @@ const state = {
   fillings: [],
   settings: {},
   gallery: [],
+  site: null,
   activeCategory: 'all',
   cart: JSON.parse(localStorage.getItem('sp_cart') || '[]'),
   constructorFormat: 'cake',
@@ -152,12 +153,13 @@ function renderFillings() {
 
 function renderGallery() {
   const grid = document.getElementById('galleryGrid');
-  const items = state.gallery.slice(0, 12);
+  const maxItems = (state.site && state.site.gallerySection && Number(state.site.gallerySection.maxItems)) || 12;
+  const items = state.gallery.slice(0, maxItems);
   grid.innerHTML = items
     .map(
       (src) => `
       <div class="gallery-item" data-zoom="${resolveAssetUrl(src)}">
-        <img src="${resolveAssetUrl(src)}" alt="Работа Наташи" loading="lazy" />
+        <img src="${resolveAssetUrl(src)}" alt="Работа Натальи" loading="lazy" />
       </div>
     `
     )
@@ -355,28 +357,244 @@ function buildStaticOrder(payload) {
   };
 }
 
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el && val !== undefined && val !== null) el.textContent = val;
+}
+
+function applySiteConfig(site) {
+  if (!site) return;
+
+  // 1. Theme CSS variables
+  if (site.theme) {
+    const root = document.documentElement.style;
+    if (site.theme.bg) root.setProperty('--bg', site.theme.bg);
+    if (site.theme.bgSoft) root.setProperty('--bg-soft', site.theme.bgSoft);
+    if (site.theme.surface) root.setProperty('--surface', site.theme.surface);
+    if (site.theme.ink) root.setProperty('--ink', site.theme.ink);
+    if (site.theme.berry) root.setProperty('--berry', site.theme.berry);
+    if (site.theme.berryDark) root.setProperty('--berry-dark', site.theme.berryDark);
+    if (site.theme.caramel) root.setProperty('--caramel', site.theme.caramel);
+    if (site.theme.radius !== undefined) root.setProperty('--radius', `${Number(site.theme.radius)}px`);
+  }
+
+  // 2. Header & Title
+  if (site.header) {
+    setText('headerBrandMark', site.header.mark);
+    setText('headerBrandName', site.header.brandName);
+    setText('headerBrandSub', site.header.brandSub);
+    if (site.header.brandName) {
+      document.title = `${site.header.brandName} — домашние торты и десерты`;
+    }
+    if (site.header.nav) {
+      setText('navCatalog', site.header.nav.catalog);
+      setText('navFillings', site.header.nav.fillings);
+      setText('navConstructor', site.header.nav.constructor);
+      setText('navGallery', site.header.nav.gallery);
+      setText('navAbout', site.header.nav.about);
+      setText('navContacts', site.header.nav.contacts);
+    }
+  }
+
+  // 3. Hero
+  if (site.hero) {
+    setText('heroBadge', site.hero.badge);
+    setText('heroTitleLine1', site.hero.titleLine1);
+    setText('heroTitleLine2', site.hero.titleLine2);
+    setText('heroLead', site.hero.lead);
+    setText('heroPrimaryBtn', site.hero.primaryBtn);
+    setText('heroSecondaryBtn', site.hero.secondaryBtn);
+    setText('heroFloatingIcon', site.hero.floatingIcon);
+    setText('heroFloatingTitle', site.hero.floatingTitle);
+    setText('heroFloatingSub', site.hero.floatingSub);
+    if (Array.isArray(site.hero.stats)) {
+      const statsEl = document.getElementById('heroStats');
+      if (statsEl) {
+        statsEl.innerHTML = site.hero.stats
+          .map((st) => `<div><strong>${escapeHtml(st.value)}</strong><span>${escapeHtml(st.label)}</span></div>`)
+          .join('');
+      }
+    }
+  }
+
+  // 4. About & Pillars
+  if (site.about) {
+    setText('aboutEyebrow', site.about.eyebrow);
+    setText('aboutTitle', site.about.title);
+    setText('aboutLead', site.about.lead);
+    if (Array.isArray(site.about.pillars)) {
+      const pillarsEl = document.getElementById('aboutPillarsGrid');
+      if (pillarsEl) {
+        pillarsEl.innerHTML = site.about.pillars
+          .map(
+            (p) => `
+            <article class="pillar-card">
+              <div class="pillar-icon">${escapeHtml(p.icon)}</div>
+              <h3>${escapeHtml(p.title)}</h3>
+              <p>${escapeHtml(p.text)}</p>
+            </article>
+          `
+          )
+          .join('');
+      }
+    }
+  }
+
+  // 5. Catalog
+  if (site.catalog) {
+    setText('catalogEyebrow', site.catalog.eyebrow);
+    setText('catalogTitle', site.catalog.title);
+    setText('catalogLead', site.catalog.lead);
+    if (Array.isArray(site.catalog.categories)) {
+      const tabsEl = document.getElementById('categoryTabs');
+      if (tabsEl) {
+        tabsEl.innerHTML = site.catalog.categories
+          .map(
+            (c, idx) =>
+              `<button class="tab-btn ${idx === 0 ? 'active' : ''}" data-category="${escapeHtml(c.id)}" type="button">${escapeHtml(c.label)}</button>`
+          )
+          .join('');
+      }
+    }
+  }
+
+  // 6. Fillings & Constructor
+  if (site.fillingsSection) {
+    setText('fillingsEyebrow', site.fillingsSection.eyebrow);
+    setText('fillingsTitle', site.fillingsSection.title);
+    setText('fillingsLead', site.fillingsSection.lead);
+  }
+  if (site.constructorSection) {
+    setText('constructorEyebrow', site.constructorSection.eyebrow);
+    setText('constructorTitle', site.constructorSection.title);
+    setText('constructorLead', site.constructorSection.lead);
+    setText('constructorSummaryNote', site.constructorSection.summaryNote);
+    if (site.constructorSection.formats) {
+      Object.entries(site.constructorSection.formats).forEach(([k, v]) => {
+        if (FORMAT_CONFIG[k]) {
+          FORMAT_CONFIG[k].label = v.label || FORMAT_CONFIG[k].label;
+          if (v.basePrice !== undefined) FORMAT_CONFIG[k].basePrice = Number(v.basePrice);
+        }
+        const pill = document.querySelector(`#formatPills [data-format="${k}"]`);
+        if (pill && v.label) pill.textContent = v.label;
+      });
+    }
+    const fillSelectList = (id, items) => {
+      const el = document.getElementById(id);
+      if (!el || !Array.isArray(items) || items.length === 0) return;
+      el.innerHTML = items.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+    };
+    fillSelectList('biscuitSelect', site.constructorSection.biscuits);
+    fillSelectList('creamSelect', site.constructorSection.creams);
+    fillSelectList('layerSelect', site.constructorSection.layers);
+  }
+
+  // 7. Gallery, Contacts, Footer
+  if (site.gallerySection) {
+    setText('galleryEyebrow', site.gallerySection.eyebrow);
+    setText('galleryTitle', site.gallerySection.title);
+    setText('galleryLead', site.gallerySection.lead);
+  }
+  if (site.contactsSection) {
+    setText('contactsEyebrow', site.contactsSection.eyebrow);
+    setText('contactsTitle', site.contactsSection.title);
+    setText('contactsNoteTitle', site.contactsSection.noteTitle);
+    setText('contactsNoteText2', site.contactsSection.noteText2);
+  }
+  if (site.footer) {
+    setText('footerCopyright', site.footer.copyright);
+    setText('adminLink', site.footer.adminLinkText);
+  }
+
+  // 8. Custom blocks & Section ordering/visibility
+  const main = document.getElementById('siteMain');
+  if (main) {
+    main.querySelectorAll('.custom-block-section').forEach((el) => el.remove());
+    if (Array.isArray(site.customBlocks)) {
+      site.customBlocks.forEach((b) => {
+        const sec = document.createElement('section');
+        sec.className = 'section custom-block-section';
+        sec.dataset.section = `custom-${b.id}`;
+        const hasImg = Boolean(b.imageUrl);
+        sec.innerHTML = `
+          <div class="container">
+            <div class="custom-block-card ${hasImg ? 'has-image' : ''}">
+              <div>
+                ${b.eyebrow ? `<span class="eyebrow">${escapeHtml(b.eyebrow)}</span>` : ''}
+                ${b.title ? `<h2>${escapeHtml(b.title)}</h2>` : ''}
+                ${b.text ? `<p>${escapeHtml(b.text)}</p>` : ''}
+                ${b.buttonText ? `<a href="${escapeHtml(b.buttonUrl || '#contacts')}" class="btn btn-primary">${escapeHtml(b.buttonText)}</a>` : ''}
+              </div>
+              ${hasImg ? `<div class="custom-block-media"><img src="${resolveAssetUrl(b.imageUrl)}" alt="${escapeHtml(b.title || '')}" loading="lazy" /></div>` : ''}
+            </div>
+          </div>
+        `;
+        main.appendChild(sec);
+      });
+    }
+
+    if (Array.isArray(site.sections)) {
+      site.sections.forEach((s) => {
+        const sec = main.querySelector(`[data-section="${s.id}"]`);
+        if (sec) {
+          sec.classList.toggle('hidden', s.visible === false);
+          main.appendChild(sec);
+        }
+      });
+    }
+  }
+}
+
 async function init() {
   try {
     let data = null;
-    try {
-      const res = await fetch('/api/storefront');
-      if (res.ok) data = await res.json();
-    } catch {
-      // Fallback to static catalog.json on GitHub Pages
+    const isPreview = new URLSearchParams(location.search).get('preview') === '1';
+    if (isPreview) {
+      try {
+        const draftRaw = localStorage.getItem('sp_site_draft');
+        if (draftRaw) {
+          data = JSON.parse(draftRaw);
+          state.staticMode = true;
+          const banner = document.createElement('div');
+          banner.className = 'preview-banner';
+          banner.innerHTML = '<span>👁 Режим предпросмотра (черновик из админки)</span> <a href="./admin.html">← Вернуться в админку</a>';
+          document.body.prepend(banner);
+        }
+      } catch {}
+    }
+
+    if (!data) {
+      try {
+        const res = await fetch('/api/storefront');
+        if (res.ok) data = await res.json();
+      } catch {
+        // Fallback to static catalog.json on GitHub Pages
+      }
     }
     if (!data) {
       const res = await fetch('./catalog.json');
       if (!res.ok) throw new Error('Не удалось загрузить catalog.json');
       data = await res.json();
       state.staticMode = true;
-      document.querySelector('.admin-link')?.classList.add('hidden');
     }
+
+    const adminLink = document.getElementById('adminLink');
+    if (adminLink) {
+      adminLink.href = state.staticMode ? './admin.html' : '/admin';
+    }
+
     state.products = data.products || [];
     state.fillings = data.fillings || [];
     state.settings = data.settings || {};
     state.gallery = data.gallery || [];
+    if (data.site) {
+      state.site = data.site;
+    } else if (data.settings && data.settings.site_config) {
+      try { state.site = JSON.parse(data.settings.site_config); } catch {}
+    }
 
     applySettings();
+    applySiteConfig(state.site);
     renderProducts();
     renderFillings();
     renderGallery();
@@ -506,7 +724,7 @@ async function init() {
 
       const successNote = document.querySelector('#orderSuccessBox p');
       if (successNote && state.staticMode) {
-        successNote.textContent = 'Нажмите кнопку Telegram или WhatsApp ниже, чтобы сразу отправить готовый текст заказа Наташе.';
+        successNote.textContent = 'Нажмите кнопку Telegram или WhatsApp ниже, чтобы сразу отправить готовый текст заказа Наталье.';
       }
 
       const tgLink = document.getElementById('successTelegramLink');

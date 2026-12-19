@@ -3,41 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Админ-панель — Сладкая помощь</title>
+  <title>Конструктор и админ-панель — Сладкая помощь</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css" />
-  <link rel="stylesheet" href="/admin.css" />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./admin.css" />
 </head>
 <body>
   <div id="loginView" class="login-wrap">
     <form id="loginForm" class="login-card">
       <div class="login-badge">🎂 Сладкая помощь</div>
-      <h1>Вход для Наташи</h1>
-      <p>Введите пароль администратора, чтобы управлять заказами, каталогом и ценами.</p>
+      <h1>Вход для Натальи</h1>
+      <p>Введите пароль администратора, чтобы управлять сайтом, дизайном, каталогом и ценами.</p>
       <div class="field-group">
         <label for="adminPassword">Пароль</label>
         <input type="password" id="adminPassword" required autocomplete="current-password" placeholder="••••••••" />
       </div>
       <p id="loginError" class="error-text hidden"></p>
       <button type="submit" class="btn btn-primary btn-full">Войти</button>
-      <a href="/" class="back-home">← Вернуться на сайт</a>
+      <a href="./index.html" class="back-home">← Вернуться на сайт</a>
     </form>
   </div>
 
   <div id="adminApp" class="hidden">
     <header class="site-header">
       <div class="container header-inner">
-        <a href="/" class="brand">
+        <a href="./index.html" class="brand">
           <span class="brand-mark">🎂</span>
           <span>
-            <strong class="brand-name">Сладкая помощь — Админка</strong>
-            <small class="brand-sub">Управление кондитерской</small>
+            <strong class="brand-name">Сладкая помощь — Конструктор</strong>
+            <small class="brand-sub" id="adminModeLabel">Режим работы</small>
           </span>
         </a>
         <div class="admin-head-actions">
-          <a href="/" class="btn btn-secondary btn-sm">На сайт</a>
+          <button type="button" id="previewSiteBtn" class="btn btn-secondary btn-sm">👁 Предпросмотр</button>
+          <button type="button" id="publishSiteBtn" class="btn btn-primary btn-sm">🚀 Опубликовать на сайт</button>
+          <button type="button" id="resetDraftBtn" class="btn btn-ghost btn-sm">↺ Сбросить</button>
+          <a href="./index.html" class="btn btn-ghost btn-sm">На сайт</a>
           <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm">Выйти</button>
         </div>
       </div>
@@ -45,27 +48,120 @@
 
     <main class="container admin-main">
       <div class="admin-tabs" role="tablist">
-        <button type="button" class="tab-btn active" data-tab="orders">Заказы</button>
+        <button type="button" class="tab-btn active" data-tab="builder">Конструктор сайта</button>
         <button type="button" class="tab-btn" data-tab="products">Каталог</button>
         <button type="button" class="tab-btn" data-tab="fillings">Начинки</button>
-        <button type="button" class="tab-btn" data-tab="settings">Настройки</button>
+        <button type="button" class="tab-btn" data-tab="gallery">Галерея</button>
+        <button type="button" class="tab-btn" data-tab="settings">Контакты и публикация</button>
+        <button type="button" class="tab-btn" data-tab="orders">Заказы</button>
       </div>
 
-      <!-- Orders -->
-      <section id="tab-orders" class="tab-panel">
+      <!-- Builder -->
+      <section id="tab-builder" class="tab-panel">
         <div class="panel-head">
-          <h2>Заказы</h2>
-          <select id="orderStatusFilter" class="compact-select">
-            <option value="all">Все статусы</option>
-            <option value="new">Новые</option>
-            <option value="confirmed">Подтверждённые</option>
-            <option value="in_progress">В работе</option>
-            <option value="ready">Готовые</option>
-            <option value="completed">Выданные</option>
-            <option value="cancelled">Отменённые</option>
-          </select>
+          <h2>Конструктор сайта</h2>
+          <button type="button" id="addCustomBlockBtn" class="btn btn-primary btn-sm">+ Добавить свой блок</button>
         </div>
-        <div id="ordersList" class="admin-list"></div>
+
+        <details class="builder-card" open>
+          <summary>📐 Блоки сайта: порядок и видимость</summary>
+          <div id="sectionsList" class="sections-list"></div>
+        </details>
+
+        <details class="builder-card">
+          <summary>🎨 Дизайн, цвета и скругление</summary>
+          <div class="palette-presets">
+            <button type="button" class="btn btn-secondary btn-sm" data-palette="berry">Ягодный крем</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-palette="choco">Шоколад и золото</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-palette="pistachio">Фисташка и ваниль</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-palette="lavender">Нежная лаванда</button>
+          </div>
+          <div class="color-grid">
+            <div class="field-group"><label>Фон страницы</label><input type="color" id="themeBg" /></div>
+            <div class="field-group"><label>Мягкий фон блоков</label><input type="color" id="themeBgSoft" /></div>
+            <div class="field-group"><label>Карточки</label><input type="color" id="themeSurface" /></div>
+            <div class="field-group"><label>Основной текст</label><input type="color" id="themeInk" /></div>
+            <div class="field-group"><label>Акцент (кнопки)</label><input type="color" id="themeBerry" /></div>
+            <div class="field-group"><label>Доп. акцент</label><input type="color" id="themeCaramel" /></div>
+          </div>
+          <div class="field-group">
+            <label for="themeRadius">Скругление карточек: <strong id="themeRadiusVal">20</strong> px</label>
+            <input type="range" id="themeRadius" min="0" max="32" step="2" />
+          </div>
+        </details>
+
+        <details class="builder-card">
+          <summary>✨ Шапка и первый экран (Hero)</summary>
+          <div class="two-cols">
+            <div class="field-group"><label>Значок (эмодзи)</label><input type="text" id="hdrMark" /></div>
+            <div class="field-group"><label>Название в шапке</label><input type="text" id="hdrBrandName" /></div>
+            <div class="field-group"><label>Подзаголовок в шапке</label><input type="text" id="hdrBrandSub" /></div>
+            <div class="field-group"><label>Плашка над заголовком</label><input type="text" id="heroBadge" /></div>
+            <div class="field-group"><label>Заголовок (строка 1)</label><input type="text" id="heroTitle1" /></div>
+            <div class="field-group"><label>Заголовок (строка 2)</label><input type="text" id="heroTitle2" /></div>
+            <div class="field-group"><label>Кнопка 1</label><input type="text" id="heroBtn1" /></div>
+            <div class="field-group"><label>Кнопка 2</label><input type="text" id="heroBtn2" /></div>
+          </div>
+          <div class="field-group"><label>Приветственный текст</label><textarea id="heroLead" rows="3"></textarea></div>
+          <div class="two-cols">
+            <div class="field-group"><label>Главное фото (путь или загрузка)</label><input type="text" id="heroImageInput" /></div>
+            <div class="field-group"><label>Загрузить новое главное фото</label><input type="file" id="heroImageFile" accept="image/*" /></div>
+            <div class="field-group"><label>Карточка на фото: иконка</label><input type="text" id="heroFloatIcon" /></div>
+            <div class="field-group"><label>Карточка на фото: заголовок</label><input type="text" id="heroFloatTitle" /></div>
+          </div>
+          <div class="field-group"><label>Карточка на фото: подпись</label><input type="text" id="heroFloatSub" /></div>
+          <h4>Статистика под кнопками</h4>
+          <div id="heroStatsEditor" class="repeat-list"></div>
+          <button type="button" id="addHeroStatBtn" class="btn btn-secondary btn-sm">+ Добавить цифру</button>
+        </details>
+
+        <details class="builder-card">
+          <summary>💛 О Наталье и преимущества</summary>
+          <div class="two-cols">
+            <div class="field-group"><label>Надзаголовок</label><input type="text" id="aboutEyebrowInput" /></div>
+            <div class="field-group"><label>Заголовок</label><input type="text" id="aboutTitleInput" /></div>
+          </div>
+          <div class="field-group"><label>Текст о себе</label><textarea id="aboutLeadInput" rows="3"></textarea></div>
+          <h4>Карточки преимуществ</h4>
+          <div id="aboutPillarsEditor" class="repeat-list"></div>
+          <button type="button" id="addPillarBtn" class="btn btn-secondary btn-sm">+ Добавить карточку</button>
+        </details>
+
+        <details class="builder-card">
+          <summary>🎂 Конструктор торта (цены и списки)</summary>
+          <div class="two-cols">
+            <div class="field-group"><label>Торт на заказ — название</label><input type="text" id="fmtCakeLabel" /></div>
+            <div class="field-group"><label>Торт на заказ — цена (₽/кг)</label><input type="number" id="fmtCakePrice" min="0" /></div>
+            <div class="field-group"><label>Бенто-торт — название</label><input type="text" id="fmtBentoLabel" /></div>
+            <div class="field-group"><label>Бенто-торт — цена (₽)</label><input type="number" id="fmtBentoPrice" min="0" /></div>
+            <div class="field-group"><label>Меренговый рулет — название</label><input type="text" id="fmtRollLabel" /></div>
+            <div class="field-group"><label>Меренговый рулет — цена (₽)</label><input type="number" id="fmtRollPrice" min="0" /></div>
+            <div class="field-group"><label>Трайфлы — название</label><input type="text" id="fmtTriflesLabel" /></div>
+            <div class="field-group"><label>Трайфлы — цена (₽)</label><input type="number" id="fmtTriflesPrice" min="0" /></div>
+          </div>
+          <div class="two-cols">
+            <div class="field-group"><label>Бисквиты (по одному в строке)</label><textarea id="ctorBiscuits" rows="5"></textarea></div>
+            <div class="field-group"><label>Кремы (по одному в строке)</label><textarea id="ctorCreams" rows="5"></textarea></div>
+          </div>
+          <div class="field-group"><label>Прослойки (по одной в строке)</label><textarea id="ctorLayers" rows="5"></textarea></div>
+          <div class="field-group"><label>Примечание под ценой</label><input type="text" id="ctorSummaryNote" /></div>
+        </details>
+
+        <details class="builder-card">
+          <summary>📝 Заголовки секций, галерея и подвал</summary>
+          <div class="two-cols">
+            <div class="field-group"><label>Каталог: заголовок</label><input type="text" id="catTitleInput" /></div>
+            <div class="field-group"><label>Каталог: подзаголовок</label><input type="text" id="catLeadInput" /></div>
+            <div class="field-group"><label>Начинки: заголовок</label><input type="text" id="fillTitleInput" /></div>
+            <div class="field-group"><label>Начинки: подзаголовок</label><input type="text" id="fillLeadInput" /></div>
+            <div class="field-group"><label>Галерея: заголовок</label><input type="text" id="galTitleInput" /></div>
+            <div class="field-group"><label>Галерея: макс. фото</label><input type="number" id="galMaxInput" min="1" max="50" /></div>
+            <div class="field-group"><label>Контакты: заголовок</label><input type="text" id="cntTitleInput" /></div>
+            <div class="field-group"><label>Контакты: заголовок подсказки</label><input type="text" id="cntNoteTitleInput" /></div>
+            <div class="field-group"><label>Подвал: копирайт</label><input type="text" id="ftrCopyInput" /></div>
+            <div class="field-group"><label>Подвал: текст ссылки входа</label><input type="text" id="ftrAdminInput" /></div>
+          </div>
+        </details>
       </section>
 
       <!-- Products -->
@@ -86,44 +182,89 @@
         <div id="adminFillingsList" class="admin-list"></div>
       </section>
 
-      <!-- Settings -->
+      <!-- Gallery -->
+      <section id="tab-gallery" class="tab-panel hidden">
+        <div class="panel-head">
+          <h2>Галерея работ</h2>
+          <div class="admin-head-actions">
+            <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+              + Загрузить фото
+              <input type="file" id="galleryUploadInput" accept="image/*" multiple class="hidden" />
+            </label>
+          </div>
+        </div>
+        <div id="adminGalleryList" class="admin-gallery-grid"></div>
+      </section>
+
+      <!-- Settings & Publish -->
       <section id="tab-settings" class="tab-panel hidden">
         <div class="panel-head">
-          <h2>Настройки и контакты</h2>
+          <h2>Контакты и публикация</h2>
         </div>
         <form id="settingsForm" class="settings-card">
           <div class="two-cols">
-            <div class="field-group">
-              <label for="setBrandName">Название кондитерской</label>
-              <input type="text" id="setBrandName" name="brand_name" />
-            </div>
-            <div class="field-group">
-              <label for="setCity">Город</label>
-              <input type="text" id="setCity" name="city" />
-            </div>
-            <div class="field-group">
-              <label for="setPhone">Телефон</label>
-              <input type="text" id="setPhone" name="phone" />
-            </div>
-            <div class="field-group">
-              <label for="setTelegram">Telegram (без @)</label>
-              <input type="text" id="setTelegram" name="telegram_username" />
-            </div>
-            <div class="field-group">
-              <label for="setWhatsapp">WhatsApp (только цифры, с 7...)</label>
-              <input type="text" id="setWhatsapp" name="whatsapp_phone" />
-            </div>
-            <div class="field-group">
-              <label for="setPreorderDays">Предзаказ (дней)</label>
-              <input type="number" id="setPreorderDays" name="preorder_days" min="0" max="30" />
-            </div>
+            <div class="field-group"><label for="setBrandName">Название кондитерской</label><input type="text" id="setBrandName" name="brand_name" /></div>
+            <div class="field-group"><label for="setBakerName">Имя кондитера</label><input type="text" id="setBakerName" name="baker_name" /></div>
+            <div class="field-group"><label for="setCity">Город</label><input type="text" id="setCity" name="city" /></div>
+            <div class="field-group"><label for="setPhone">Телефон</label><input type="text" id="setPhone" name="phone" /></div>
+            <div class="field-group"><label for="setTelegram">Telegram (без @)</label><input type="text" id="setTelegram" name="telegram_username" /></div>
+            <div class="field-group"><label for="setWhatsapp">WhatsApp (только цифры, с 7...)</label><input type="text" id="setWhatsapp" name="whatsapp_phone" /></div>
+            <div class="field-group"><label for="setPreorderDays">Предзаказ (дней)</label><input type="number" id="setPreorderDays" name="preorder_days" min="0" max="30" /></div>
           </div>
           <div class="field-group">
             <label for="setDeliveryInfo">Условия доставки и самовывоза</label>
             <textarea id="setDeliveryInfo" name="delivery_info" rows="3"></textarea>
           </div>
-          <button type="submit" class="btn btn-primary">Сохранить настройки</button>
+          <button type="submit" class="btn btn-primary">Применить контакты</button>
         </form>
+
+        <div class="settings-card" style="margin-top:16px;">
+          <h3>🚀 Публикация на GitHub Pages</h3>
+          <p class="muted-note">Чтобы кнопка «Опубликовать на сайт» сразу сохраняла изменения на GitHub Pages, укажите токен GitHub (хранится только в этом браузере).</p>
+          <div class="two-cols">
+            <div class="field-group"><label>Репозиторий (owner/repo)</label><input type="text" id="ghRepoInput" value="filllobov48/sladkaya-pomoshch" /></div>
+            <div class="field-group"><label>Ветка</label><input type="text" id="ghBranchInput" value="main" /></div>
+          </div>
+          <div class="field-group">
+            <label>GitHub Personal Access Token (Contents: Read & Write)</label>
+            <input type="password" id="ghTokenInput" placeholder="github_pat_..." />
+          </div>
+          <div class="admin-head-actions">
+            <button type="button" id="saveGhConfigBtn" class="btn btn-secondary btn-sm">Сохранить токен</button>
+            <button type="button" id="downloadCatalogBtn" class="btn btn-ghost btn-sm">⬇ Скачать catalog.json</button>
+            <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+              ⬆ Загрузить catalog.json
+              <input type="file" id="importCatalogInput" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-card" style="margin-top:16px;">
+          <h3>🔐 Пароль админки (для режима GitHub Pages)</h3>
+          <div class="two-cols">
+            <div class="field-group"><label>Новый пароль</label><input type="password" id="newAdminPassword" placeholder="Минимум 4 символа" /></div>
+            <div class="field-group" style="display:flex;align-items:flex-end;">
+              <button type="button" id="changePasswordBtn" class="btn btn-secondary">Сменить пароль</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Orders -->
+      <section id="tab-orders" class="tab-panel hidden">
+        <div class="panel-head">
+          <h2>Заказы</h2>
+          <select id="orderStatusFilter" class="compact-select">
+            <option value="all">Все статусы</option>
+            <option value="new">Новые</option>
+            <option value="confirmed">Подтверждённые</option>
+            <option value="in_progress">В работе</option>
+            <option value="ready">Готовые</option>
+            <option value="completed">Выданные</option>
+            <option value="cancelled">Отменённые</option>
+          </select>
+        </div>
+        <div id="ordersList" class="admin-list"></div>
       </section>
     </main>
   </div>
@@ -146,22 +287,10 @@
             <option value="classics">Рулеты и классика</option>
           </select>
         </div>
-        <div class="field-group">
-          <label for="prodTitle">Название *</label>
-          <input type="text" id="prodTitle" required />
-        </div>
-        <div class="field-group">
-          <label for="prodPrice">Цена (₽) *</label>
-          <input type="number" id="prodPrice" required min="0" />
-        </div>
-        <div class="field-group">
-          <label for="prodUnit">Единица</label>
-          <input type="text" id="prodUnit" value="₽/кг" />
-        </div>
-        <div class="field-group">
-          <label for="prodWeight">Вес / количество</label>
-          <input type="text" id="prodWeight" value="от 1,5 кг" />
-        </div>
+        <div class="field-group"><label for="prodTitle">Название *</label><input type="text" id="prodTitle" required /></div>
+        <div class="field-group"><label for="prodPrice">Цена (₽) *</label><input type="number" id="prodPrice" required min="0" /></div>
+        <div class="field-group"><label for="prodUnit">Единица</label><input type="text" id="prodUnit" value="₽/кг" /></div>
+        <div class="field-group"><label for="prodWeight">Вес / количество</label><input type="text" id="prodWeight" value="от 1,5 кг" /></div>
         <div class="field-group">
           <label for="prodActive">Статус</label>
           <select id="prodActive">
@@ -170,14 +299,11 @@
           </select>
         </div>
       </div>
-      <div class="field-group">
-        <label for="prodDesc">Описание</label>
-        <textarea id="prodDesc" rows="2"></textarea>
-      </div>
+      <div class="field-group"><label for="prodDesc">Описание</label><textarea id="prodDesc" rows="2"></textarea></div>
       <div class="field-group">
         <label for="prodImageFile">Фотография (загрузить новую)</label>
         <input type="file" id="prodImageFile" accept="image/*" />
-        <input type="hidden" id="prodImageUrl" />
+        <input type="text" id="prodImageUrl" placeholder="uploads/cake-strawberry-pistachio.jpg" style="margin-top:6px;" />
         <img id="prodImagePreview" class="upload-preview hidden" src="" alt="Превью" />
       </div>
       <button type="submit" class="btn btn-primary btn-full">Сохранить</button>
@@ -192,29 +318,43 @@
         <button type="button" class="icon-btn" id="closeFillingModal">✕</button>
       </div>
       <input type="hidden" id="fillId" />
-      <div class="field-group">
-        <label for="fillName">Название *</label>
-        <input type="text" id="fillName" required />
-      </div>
-      <div class="field-group">
-        <label for="fillDesc">Описание</label>
-        <textarea id="fillDesc" rows="2"></textarea>
-      </div>
+      <div class="field-group"><label for="fillName">Название *</label><input type="text" id="fillName" required /></div>
+      <div class="field-group"><label for="fillDesc">Описание</label><textarea id="fillDesc" rows="2"></textarea></div>
       <div class="two-cols">
-        <div class="field-group">
-          <label for="fillTags">Теги (через запятую)</label>
-          <input type="text" id="fillTags" placeholder="Ягоды,Крем-чиз" />
-        </div>
-        <div class="field-group">
-          <label for="fillExtra">Доплата (₽/кг)</label>
-          <input type="number" id="fillExtra" value="0" min="0" />
-        </div>
+        <div class="field-group"><label for="fillTags">Теги (через запятую)</label><input type="text" id="fillTags" placeholder="Ягоды,Крем-чиз" /></div>
+        <div class="field-group"><label for="fillExtra">Доплата (₽/кг)</label><input type="number" id="fillExtra" value="0" min="0" /></div>
       </div>
       <button type="submit" class="btn btn-primary btn-full">Сохранить начинку</button>
     </form>
   </div>
 
+  <!-- Custom Block Modal -->
+  <div class="modal-backdrop hidden" id="customBlockModal">
+    <form id="customBlockForm" class="modal-card">
+      <div class="modal-head">
+        <h3 id="customBlockModalTitle">Свой блок на сайте</h3>
+        <button type="button" class="icon-btn" id="closeCustomBlockModal">✕</button>
+      </div>
+      <input type="hidden" id="cbId" />
+      <div class="two-cols">
+        <div class="field-group"><label for="cbEyebrow">Надзаголовок</label><input type="text" id="cbEyebrow" placeholder="Акция недели" /></div>
+        <div class="field-group"><label for="cbTitle">Заголовок *</label><input type="text" id="cbTitle" required placeholder="Скидка на первый заказ" /></div>
+      </div>
+      <div class="field-group"><label for="cbText">Текст</label><textarea id="cbText" rows="3"></textarea></div>
+      <div class="two-cols">
+        <div class="field-group"><label for="cbBtnText">Текст кнопки</label><input type="text" id="cbBtnText" placeholder="Заказать" /></div>
+        <div class="field-group"><label for="cbBtnUrl">Ссылка кнопки</label><input type="text" id="cbBtnUrl" placeholder="#contacts" /></div>
+      </div>
+      <div class="field-group">
+        <label for="cbImageUrl">Фото (путь или загрузить)</label>
+        <input type="text" id="cbImageUrl" placeholder="uploads/..." />
+        <input type="file" id="cbImageFile" accept="image/*" style="margin-top:6px;" />
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Сохранить блок</button>
+    </form>
+  </div>
+
   <div class="toast hidden" id="toast"></div>
-  <script type="module" src="/admin.js"></script>
+  <script type="module" src="./admin.js"></script>
 </body>
 </html>

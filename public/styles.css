@@ -905,3 +905,54 @@ input[type="range"] {
     margin-top: 0.8rem;
   }
 }
+
+
+/* Custom constructor blocks & preview banner */
+.preview-banner {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--ink);
+  color: #fff;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.92rem;
+}
+
+.preview-banner a {
+  color: #ffd3d8;
+  font-weight: 700;
+}
+
+.custom-block-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.custom-block-card.has-image {
+  grid-template-columns: 1.2fr 1fr;
+}
+
+.custom-block-media img {
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: calc(var(--radius) - 4px);
+}
+
+@media (max-width: 760px) {
+  .custom-block-card.has-image {
+    grid-template-columns: 1fr;
+  }
+}
