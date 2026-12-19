@@ -6,8 +6,14 @@ const state = {
   activeCategory: 'all',
   cart: JSON.parse(localStorage.getItem('sp_cart') || '[]'),
   constructorFormat: 'cake',
-  lastOrderText: ''
+  lastOrderText: '',
+  staticMode: false
 };
+
+function resolveAssetUrl(url) {
+  const s = String(url || '');
+  return s.startsWith('/uploads/') ? '.' + s : s;
+}
 
 const FORMAT_CONFIG = {
   cake: { label: 'Торт на заказ', basePrice: 1500, hasWeight: true, unit: 'кг' },
@@ -70,7 +76,7 @@ function renderProducts() {
       (p) => `
       <article class="product-card">
         <div class="product-media">
-          <img src="${p.image_url || '/uploads/cake-strawberry-pistachio.jpg'}" alt="${escapeHtml(p.title)}" loading="lazy" />
+          <img src="${resolveAssetUrl(p.image_url || 'uploads/cake-strawberry-pistachio.jpg')}" alt="${escapeHtml(p.title)}" loading="lazy" />
           <span class="weight-tag">${escapeHtml(p.weight_info)}</span>
         </div>
         <div class="product-body">
@@ -150,8 +156,8 @@ function renderGallery() {
   grid.innerHTML = items
     .map(
       (src) => `
-      <div class="gallery-item" data-zoom="${src}">
-        <img src="${src}" alt="Работа Наташи" loading="lazy" />
+      <div class="gallery-item" data-zoom="${resolveAssetUrl(src)}">
+        <img src="${resolveAssetUrl(src)}" alt="Работа Наташи" loading="lazy" />
       </div>
     `
     )
@@ -168,7 +174,7 @@ function renderGallery() {
 function applySettings() {
   const s = state.settings;
   if (s.brand_name) document.getElementById('headerBrandName').textContent = s.brand_name;
-  if (s.hero_image) document.getElementById('heroImage').src = s.hero_image;
+  if (s.hero_image) document.getElementById('heroImage').src = resolveAssetUrl(s.hero_image);
   if (s.delivery_info) document.getElementById('deliveryInfoText').textContent = s.delivery_info;
   if (s.city) document.getElementById('contactCity').textContent = s.city;
   if (s.preorder_days) document.getElementById('preorderDaysText').textContent = s.preorder_days;
@@ -314,10 +320,57 @@ function escapeHtml(str) {
     .replaceAll('"', '&quot;');
 }
 
+function buildStaticOrder(payload) {
+  const total_price = payload.items.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 1), 0);
+  const order_number = `SP-${String(Math.floor(1000 + Math.random() * 9000))}`;
+  const deliveryLabel = payload.delivery_type === 'delivery' ? 'Доставка' : 'Самовывоз';
+  const lines = [
+    `Новый заказ ${order_number} — «Сладкая помощь»`,
+    '',
+    ...payload.items.map((item, idx) => {
+      const qty = Number(item.quantity || 1);
+      const sub = Number(item.price || 0) * qty;
+      return `${idx + 1}. ${item.title}${item.details ? ` (${item.details})` : ''} × ${qty} = ${sub.toLocaleString('ru-RU')} ₽`;
+    }),
+    '',
+    `Итого: ${total_price.toLocaleString('ru-RU')} ₽`,
+    `Имя: ${payload.customer_name}`,
+    `Телефон: ${payload.customer_phone}`,
+    payload.event_date ? `Дата праздника: ${payload.event_date}` : null,
+    `Получение: ${deliveryLabel}`,
+    payload.delivery_type === 'delivery' && payload.address ? `Адрес: ${payload.address}` : null,
+    payload.comment ? `Комментарий: ${payload.comment}` : null
+  ].filter((v) => v !== null);
+
+  const message_text = lines.join('\n');
+  const encoded = encodeURIComponent(message_text);
+  const tgUser = String(state.settings.telegram_username || '').replace(/^@/, '');
+  const waPhone = String(state.settings.whatsapp_phone || '').replace(/\D/g, '');
+
+  return {
+    order: { order_number, total_price },
+    message_text,
+    telegram_link: tgUser ? `https://t.me/${tgUser}?text=${encoded}` : '',
+    whatsapp_link: waPhone ? `https://wa.me/${waPhone}?text=${encoded}` : ''
+  };
+}
+
 async function init() {
   try {
-    const res = await fetch('/api/storefront');
-    const data = await res.json();
+    let data = null;
+    try {
+      const res = await fetch('/api/storefront');
+      if (res.ok) data = await res.json();
+    } catch {
+      // Fallback to static catalog.json on GitHub Pages
+    }
+    if (!data) {
+      const res = await fetch('./catalog.json');
+      if (!res.ok) throw new Error('Не удалось загрузить catalog.json');
+      data = await res.json();
+      state.staticMode = true;
+      document.querySelector('.admin-link')?.classList.add('hidden');
+    }
     state.products = data.products || [];
     state.fillings = data.fillings || [];
     state.settings = data.settings || {};
@@ -415,13 +468,33 @@ async function init() {
         items: state.cart
       };
 
-      const res = await fetch('/api/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Ошибка оформления заказа');
+      let data = null;
+      if (!state.staticMode) {
+        try {
+          const res = await fetch('/api/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (res.status === 404 || res.status === 405) {
+            state.staticMode = true;
+          } else {
+            data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Ошибка оформления заказа');
+          }
+        } catch (err) {
+          if (err && err.name === 'TypeError') {
+            state.staticMode = true;
+          } else if (data) {
+            throw err;
+          } else {
+            state.staticMode = true;
+          }
+        }
+      }
+      if (!data) {
+        data = buildStaticOrder(payload);
+      }
 
       state.cart = [];
       saveCart();
@@ -430,6 +503,11 @@ async function init() {
       document.getElementById('cartItemsContainer').innerHTML = '';
       document.getElementById('checkoutForm').classList.add('hidden');
       document.getElementById('successOrderNumber').textContent = data.order.order_number;
+
+      const successNote = document.querySelector('#orderSuccessBox p');
+      if (successNote && state.staticMode) {
+        successNote.textContent = 'Нажмите кнопку Telegram или WhatsApp ниже, чтобы сразу отправить готовый текст заказа Наташе.';
+      }
 
       const tgLink = document.getElementById('successTelegramLink');
       tgLink.href = data.telegram_link || '#';

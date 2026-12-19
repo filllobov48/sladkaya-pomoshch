@@ -1,0 +1,255 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "category": "cakes",
+      "title": "Клубника и фисташка",
+      "description": "Нежный бисквит, воздушный фисташковый крем-чиз и сочная клубника. Хит для любого праздника.",
+      "price": 1600,
+      "unit": "₽/кг",
+      "weight_info": "от 1,5 кг",
+      "image_url": "uploads/cake-strawberry-pistachio.jpg",
+      "is_featured": 1
+    },
+    {
+      "id": 2,
+      "category": "cakes",
+      "title": "Ягодный бум с черешней",
+      "description": "Классический бисквит, сливочный крем-чиз и щедрая шапка из свежей клубники, черешни и мяты.",
+      "price": 1650,
+      "unit": "₽/кг",
+      "weight_info": "от 1,5 кг",
+      "image_url": "uploads/cake-berry-cherry.jpg",
+      "is_featured": 1
+    },
+    {
+      "id": 3,
+      "category": "cakes",
+      "title": "Шоколад и спелая черешня",
+      "description": "Насыщенный шоколадный ганаш с потёками, нежный крем и свежая черешня с мятой.",
+      "price": 1600,
+      "unit": "₽/кг",
+      "weight_info": "от 1,5 кг",
+      "image_url": "uploads/cake-cherry-choco.jpg",
+      "is_featured": 0
+    },
+    {
+      "id": 4,
+      "category": "cakes",
+      "title": "Двухъярусный праздничный",
+      "description": "Торжественный двухъярусный торт с шоколадными потёками, ягодами и золотым декором.",
+      "price": 1750,
+      "unit": "₽/кг",
+      "weight_info": "от 3 кг",
+      "image_url": "uploads/cake-two-tier-18.jpg",
+      "is_featured": 1
+    },
+    {
+      "id": 5,
+      "category": "cakes",
+      "title": "Сиреневые бабочки",
+      "description": "Лёгкий кремовый декор с акварельными мазками, жемчужинами и съедобными бабочками.",
+      "price": 1550,
+      "unit": "₽/кг",
+      "weight_info": "от 1,5 кг",
+      "image_url": "uploads/cake-butterflies.jpg",
+      "is_featured": 0
+    },
+    {
+      "id": 6,
+      "category": "cakes",
+      "title": "Красный бархат с золотом",
+      "description": "Эффектный праздничный торт с алым бархатным декором, золотыми штрихами и топпером.",
+      "price": 1600,
+      "unit": "₽/кг",
+      "weight_info": "от 1,5 кг",
+      "image_url": "uploads/cake-red-gold.jpg",
+      "is_featured": 0
+    },
+    {
+      "id": 7,
+      "category": "cakes",
+      "title": "Мужской праздничный торт",
+      "description": "Стильный тематический торт для мужчины с индивидуальным оформлением и любой начинкой.",
+      "price": 1650,
+      "unit": "₽/кг",
+      "weight_info": "от 1,5 кг",
+      "image_url": "uploads/cake-mens-birthday.jpg",
+      "is_featured": 0
+    },
+    {
+      "id": 8,
+      "category": "bento",
+      "title": "Бенто-торт «Благодарю»",
+      "description": "Компактный тортик с нежным крем-чизом, шоколадной глазурью и индивидуальной надписью.",
+      "price": 1200,
+      "unit": "₽",
+      "weight_info": "~0,5 кг",
+      "image_url": "uploads/cake-choco-gratitude.jpg",
+      "is_featured": 1
+    },
+    {
+      "id": 9,
+      "category": "bento",
+      "title": "Бенто-суфле с ягодами",
+      "description": "Нежный мини-торт с ягодным муссом, шоколадными потёками и свежей клубникой.",
+      "price": 1300,
+      "unit": "₽",
+      "weight_info": "~0,5 кг",
+      "image_url": "uploads/cake-berry-souffle.jpg",
+      "is_featured": 0
+    },
+    {
+      "id": 10,
+      "category": "trifles",
+      "title": "Трайфлы со свежей клубникой",
+      "description": "Нежный десерт в стаканчиках: бисквит, крем-чиз и ягодная прослойка. Набор от 9 штук.",
+      "price": 1800,
+      "unit": "₽/набор",
+      "weight_info": "9 шт",
+      "image_url": "uploads/trifles-strawberry.jpg",
+      "is_featured": 1
+    },
+    {
+      "id": 11,
+      "category": "trifles",
+      "title": "Трайфлы «Нежные бабочки»",
+      "description": "Праздничный набор трайфлов с воздушным кремом, жемчужинами и съедобными бабочками.",
+      "price": 1800,
+      "unit": "₽/набор",
+      "weight_info": "9 шт",
+      "image_url": "uploads/trifles-butterflies.jpg",
+      "is_featured": 0
+    },
+    {
+      "id": 12,
+      "category": "trifles",
+      "title": "Домашние эклеры",
+      "description": "Заварные эклеры с любой начинкой и ягодным/кремовым декором. Набор ~10 штук.",
+      "price": 800,
+      "unit": "₽/набор",
+      "weight_info": "~10 шт",
+      "image_url": "uploads/cake-raspberry-pink.jpg",
+      "is_featured": 0
+    },
+    {
+      "id": 13,
+      "category": "classics",
+      "title": "Меренговый рулет с клубникой",
+      "description": "Хрустящая меренга снаружи, нежный крем-чиз внутри, свежая клубника и мята.",
+      "price": 1000,
+      "unit": "₽",
+      "weight_info": "~0,5 кг",
+      "image_url": "uploads/meringue-roll-1.jpg",
+      "is_featured": 1
+    },
+    {
+      "id": 14,
+      "category": "classics",
+      "title": "Медовик домашний",
+      "description": "Ароматные медовые коржи, сметанный или заварной крем и ягодная прослойка по желанию.",
+      "price": 1500,
+      "unit": "₽/кг",
+      "weight_info": "от 1 кг",
+      "image_url": "uploads/cake-choco-crumb-berries.jpg",
+      "is_featured": 0
+    },
+    {
+      "id": 15,
+      "category": "classics",
+      "title": "Торт-суфле «3 шоколада»",
+      "description": "Три нежных мусса из белого, молочного и тёмного шоколада на шоколадном бисквите.",
+      "price": 1700,
+      "unit": "₽/кг",
+      "weight_info": "от 1,2 кг",
+      "image_url": "uploads/cake-blue-classic.jpg",
+      "is_featured": 0
+    },
+    {
+      "id": 16,
+      "category": "cakes",
+      "title": "Муссовый торт «Ягодное облако»",
+      "description": "Нежный воздушный ягодный мусс на тонком бисквите с шоколадными потёками и свежей клубникой.",
+      "price": 1700,
+      "unit": "₽/кг",
+      "weight_info": "от 1 кг",
+      "image_url": "uploads/cake-berry-souffle.jpg",
+      "is_featured": 1
+    }
+  ],
+  "fillings": [
+    {
+      "id": 1,
+      "name": "Сникерс",
+      "description": "Шоколадный бисквит, крем-чиз, домашняя карамель и жареный арахис.",
+      "tags": "Шоколад,Карамель,Орехи",
+      "extra_price": 0
+    },
+    {
+      "id": 2,
+      "name": "Красный бархат",
+      "description": "Бархатный красный бисквит, нежный крем-чиз и яркая ягодная начинка.",
+      "tags": "Хит,Ягоды,Крем-чиз",
+      "extra_price": 0
+    },
+    {
+      "id": 3,
+      "name": "Фисташка–Ягода",
+      "description": "Классический бисквит, фисташковый крем-чиз и сочная ягодная прослойка.",
+      "tags": "Фисташка,Ягоды",
+      "extra_price": 100
+    },
+    {
+      "id": 4,
+      "name": "Медовик",
+      "description": "Тонкие ароматные медовые коржи, сметанный или заварной крем, начинки по желанию.",
+      "tags": "Классика,Мёд",
+      "extra_price": 0
+    },
+    {
+      "id": 5,
+      "name": "Баунти",
+      "description": "Классический бисквит, кокосовая стружка и нежный крем-чиз на белом шоколаде.",
+      "tags": "Кокос,Белый шоколад",
+      "extra_price": 0
+    },
+    {
+      "id": 6,
+      "name": "3 шоколада",
+      "description": "Торт-суфле: три мусса из белого, молочного и тёмного шоколада на шоколадном бисквите.",
+      "tags": "Суфле,Шоколад",
+      "extra_price": 150
+    }
+  ],
+  "settings": {
+    "brand_name": "Сладкая помощь",
+    "baker_name": "Наташа",
+    "city": "Ваш город (укажите в админке)",
+    "phone": "+7 (999) 000-00-00",
+    "telegram_username": "natasha_cakes",
+    "whatsapp_phone": "79990000000",
+    "delivery_info": "Самовывоз или бережная доставка по городу. Рекомендуем оформлять заказ за 2–3 дня до праздника.",
+    "preorder_days": "2",
+    "hero_image": "uploads/cake-strawberry-pistachio.jpg"
+  },
+  "gallery": [
+    "uploads/cake-berry-cherry.jpg",
+    "uploads/cake-berry-souffle.jpg",
+    "uploads/cake-blue-classic.jpg",
+    "uploads/cake-butterflies.jpg",
+    "uploads/cake-cherry-choco.jpg",
+    "uploads/cake-choco-crumb-berries.jpg",
+    "uploads/cake-choco-gratitude.jpg",
+    "uploads/cake-mens-birthday.jpg",
+    "uploads/cake-peach-butterflies.jpg",
+    "uploads/cake-pink-jubilee.jpg",
+    "uploads/cake-raspberry-pink.jpg",
+    "uploads/cake-red-gold.jpg",
+    "uploads/cake-strawberry-pistachio.jpg",
+    "uploads/cake-two-tier-18.jpg",
+    "uploads/meringue-roll-1.jpg",
+    "uploads/meringue-roll-2.jpg",
+    "uploads/trifles-butterflies.jpg",
+    "uploads/trifles-strawberry.jpg"
+  ]
+}
