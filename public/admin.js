@@ -106,6 +106,12 @@ function ensureSiteDefaults() {
   s.fillingsSection = s.fillingsSection || {};
   s.constructorSection = s.constructorSection || { formats: {}, biscuits: [], creams: [], layers: [] };
   s.gallerySection = s.gallerySection || { maxItems: 12 };
+  s.extrasSection = s.extrasSection || {
+    eyebrow: 'Домашняя кухня',
+    title: 'Дополнительные услуги — Домашние пельмени',
+    lead: 'Лепим вручную из отборного мяса и тонкого домашнего теста.',
+    items: []
+  };
   s.contactsSection = s.contactsSection || {};
   s.footer = s.footer || {};
 }
@@ -169,6 +175,7 @@ function renderEverything() {
   renderProducts();
   renderFillings();
   renderGalleryAdmin();
+  renderExtrasAdmin();
   fillSettingsForm();
   fillBuilderForm();
   loadGhConfigInputs();
@@ -649,7 +656,7 @@ function openCustomBlockModal(id = null) {
 function fillSettingsForm() {
   const form = document.getElementById('settingsForm');
   const s = catalogData.settings || {};
-  ['brand_name', 'baker_name', 'city', 'phone', 'telegram_username', 'whatsapp_phone', 'delivery_info', 'preorder_days'].forEach((k) => {
+  ['brand_name', 'baker_name', 'city', 'phone', 'telegram_username', 'whatsapp_phone', 'delivery_info', 'preorder_days', 'max_url', 'max_qr_image'].forEach((k) => {
     if (form.elements[k]) form.elements[k].value = s[k] || '';
   });
 }
@@ -1010,3 +1017,148 @@ document.getElementById('changePasswordBtn').addEventListener('click', async () 
 });
 
 checkSession();
+
+
+/* ---------- Extras (Pelmeni) Admin ---------- */
+function renderExtrasAdmin() {
+  ensureSiteDefaults();
+  const sec = catalogData.site.extrasSection;
+  bindInput('extrasTitleInput', () => sec.title, (v) => { sec.title = v; });
+  bindInput('extrasLeadInput', () => sec.lead, (v) => { sec.lead = v; });
+
+  const grid = document.getElementById('adminExtrasList');
+  if (!grid) return;
+  const items = sec.items || [];
+  grid.innerHTML = items
+    .map(
+      (item) => `
+      <article class="admin-product-card">
+        <img src="${resolveAssetUrl(item.image_url || 'uploads/pelmeni-classic.jpg')}" alt="${escapeHtml(item.title)}" />
+        <div class="admin-product-body">
+          <strong>${escapeHtml(item.title)}</strong>
+          <div>${item.price} ${escapeHtml(item.unit || '₽/кг')} • ${(item.weights || []).join(', ')} ${escapeHtml(item.weightUnit || 'кг')}</div>
+          <label style="display:flex;align-items:center;gap:6px;margin:4px 0;cursor:pointer;">
+            <input type="checkbox" data-extra-avail="${item.id}" ${item.available !== false ? 'checked' : ''} />
+            <span>В наличии</span>
+          </label>
+          <div class="admin-product-actions">
+            <button type="button" class="btn btn-secondary btn-sm" data-edit-extra="${item.id}">Изменить</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-del-extra="${item.id}">Удалить</button>
+          </div>
+        </div>
+      </article>
+    `
+    )
+    .join('');
+
+  grid.querySelectorAll('[data-extra-avail]').forEach((chk) => {
+    chk.addEventListener('change', () => {
+      const it = items.find((x) => Number(x.id) === Number(chk.dataset.extraAvail));
+      if (it) {
+        it.available = chk.checked;
+        saveDraft();
+        showToast(chk.checked ? 'Позиция включена' : 'Позиция скрыта');
+      }
+    });
+  });
+
+  grid.querySelectorAll('[data-edit-extra]').forEach((btn) => {
+    btn.addEventListener('click', () => openExtraModal(Number(btn.dataset.editExtra)));
+  });
+
+  grid.querySelectorAll('[data-del-extra]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!confirm('Удалить позицию?')) return;
+      const id = Number(btn.dataset.delExtra);
+      sec.items = items.filter((x) => Number(x.id) !== id);
+      saveDraft();
+      renderExtrasAdmin();
+      showToast('Позиция удалена');
+    });
+  });
+}
+
+function openExtraModal(id = null) {
+  const modal = document.getElementById('extraModal');
+  const items = catalogData.site.extrasSection.items || [];
+  const item = id ? items.find((x) => Number(x.id) === Number(id)) : null;
+  document.getElementById('extraModalTitle').textContent = item ? 'Редактировать начинку / услугу' : 'Новая начинка / услуга';
+  document.getElementById('extraId').value = item ? item.id : '';
+  document.getElementById('extraTitle').value = item ? item.title : '';
+  document.getElementById('extraPrice').value = item ? item.price : 650;
+  document.getElementById('extraWeights').value = item && Array.isArray(item.weights) ? item.weights.join(', ') : '0.5, 1, 1.5, 2';
+  document.getElementById('extraWeightUnit').value = item ? item.weightUnit || 'кг' : 'кг';
+  document.getElementById('extraAvailable').value = item && item.available === false ? '0' : '1';
+  document.getElementById('extraDesc').value = item ? item.description || '' : '';
+  document.getElementById('extraImageUrl').value = item ? item.image_url || '' : 'uploads/pelmeni-classic.jpg';
+  document.getElementById('extraImageFile').value = '';
+  const prev = document.getElementById('extraImagePreview');
+  if (item && item.image_url) {
+    prev.src = resolveAssetUrl(item.image_url);
+    prev.classList.remove('hidden');
+  } else {
+    prev.classList.add('hidden');
+  }
+  modal.classList.remove('hidden');
+}
+
+document.getElementById('addExtraBtn')?.addEventListener('click', () => openExtraModal());
+document.getElementById('closeExtraModal')?.addEventListener('click', () => {
+  document.getElementById('extraModal').classList.add('hidden');
+});
+
+document.getElementById('extraImageFile')?.addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const url = await handleImageUpload(file);
+  document.getElementById('extraImageUrl').value = url;
+  const prev = document.getElementById('extraImagePreview');
+  prev.src = resolveAssetUrl(url);
+  prev.classList.remove('hidden');
+  showToast('Фото загружено');
+});
+
+document.getElementById('extraForm')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  ensureSiteDefaults();
+  const items = catalogData.site.extrasSection.items;
+  const idVal = document.getElementById('extraId').value;
+  const weights = document.getElementById('extraWeights').value
+    .split(',')
+    .map((x) => Number(x.trim().replace(',', '.')))
+    .filter((n) => !Number.isNaN(n) && n > 0);
+
+  const payload = {
+    title: document.getElementById('extraTitle').value.trim(),
+    description: document.getElementById('extraDesc').value.trim(),
+    price: Number(document.getElementById('extraPrice').value || 0),
+    unit: `₽/${document.getElementById('extraWeightUnit').value.trim() || 'кг'}`,
+    weights: weights.length ? weights : [1],
+    weightUnit: document.getElementById('extraWeightUnit').value.trim() || 'кг',
+    available: document.getElementById('extraAvailable').value === '1',
+    image_url: document.getElementById('extraImageUrl').value.trim() || 'uploads/pelmeni-classic.jpg'
+  };
+
+  if (idVal) {
+    const idx = items.findIndex((x) => Number(x.id) === Number(idVal));
+    if (idx >= 0) items[idx] = { ...items[idx], ...payload };
+  } else {
+    const maxId = items.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0);
+    items.push({ id: maxId + 1, ...payload });
+  }
+  saveDraft();
+  renderExtrasAdmin();
+  document.getElementById('extraModal').classList.add('hidden');
+  showToast('Позиция сохранена');
+});
+
+document.getElementById('maxQrFile')?.addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const url = await handleImageUpload(file);
+  catalogData.settings.max_qr_image = url;
+  const inp = document.getElementById('setMaxQr');
+  if (inp) inp.value = url;
+  saveDraft();
+  showToast('QR-код MAX обновлён');
+});

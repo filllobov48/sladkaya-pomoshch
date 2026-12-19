@@ -27,6 +27,7 @@
         <a href="#constructor" id="navConstructor">Конструктор</a>
         <a href="#gallery" id="navGallery">Работы</a>
         <a href="#about" id="navAbout">О Наталье</a>
+        <a href="#extras" id="navExtras">Доп. услуги</a>
         <a href="#contacts" id="navContacts">Контакты</a>
       </nav>
 
@@ -260,6 +261,17 @@
       </div>
     </section>
 
+    <section class="section extras-section" id="extras" data-section="extras">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" id="extrasEyebrow">Домашняя кухня</span>
+          <h2 id="extrasTitle">Дополнительные услуги — Домашние пельмени</h2>
+          <p id="extrasLead">Лепим вручную из отборного мяса и тонкого домашнего теста. Выберите начинку и вес — можно заказать вместе с тортом или отдельно.</p>
+        </div>
+        <div class="extras-grid" id="extrasGrid"></div>
+      </div>
+    </section>
+
     <section class="section contacts-section" id="contacts" data-section="contacts">
       <div class="container contacts-grid">
         <div class="contacts-card">
@@ -271,8 +283,16 @@
             <div><span>📞 Телефон:</span> <a id="contactPhone" href="tel:+79990000000">+7 (999) 000-00-00</a></div>
           </div>
           <div class="contact-buttons">
-            <a id="contactTelegramBtn" href="#" target="_blank" rel="noopener" class="btn btn-primary">Написать в Telegram</a>
-            <a id="contactWhatsappBtn" href="#" target="_blank" rel="noopener" class="btn btn-secondary">Написать в WhatsApp</a>
+            <button type="button" id="contactMaxBtn" class="btn btn-primary">Написать в MAX</button>
+            <a id="contactTelegramBtn" href="#" target="_blank" rel="noopener" class="btn btn-secondary">Telegram</a>
+            <a id="contactWhatsappBtn" href="#" target="_blank" rel="noopener" class="btn btn-ghost">WhatsApp</a>
+          </div>
+          <div class="max-qr-box" id="contactMaxQrCard">
+            <img id="contactMaxQrImg" class="max-qr-thumb" src="./uploads/max-qr.jpg" alt="QR-код MAX — Наталья Рыжкова" />
+            <div>
+              <strong>MAX — главный способ связи</strong>
+              <small>Нажмите на QR-код или кнопку «Написать в MAX», чтобы открыть чат с Натальей Рыжковой</small>
+            </div>
           </div>
         </div>
         <div class="contacts-note-card">
@@ -343,8 +363,9 @@
         <h4>Заявка <span id="successOrderNumber"></span> принята!</h4>
         <p>Наталья получила ваш заказ и скоро свяжется для подтверждения.</p>
         <div class="success-actions">
-          <a id="successTelegramLink" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-full">Продублировать в Telegram</a>
-          <a id="successWhatsappLink" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-full">Написать в WhatsApp</a>
+          <button type="button" id="successMaxBtn" class="btn btn-primary btn-full">Отправить заказ в MAX</button>
+          <a id="successTelegramLink" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-full">Продублировать в Telegram</a>
+          <a id="successWhatsappLink" href="#" target="_blank" rel="noopener" class="btn btn-ghost btn-full">Написать в WhatsApp</a>
           <button type="button" id="copyOrderTextBtn" class="btn btn-ghost btn-full">Скопировать текст заказа</button>
         </div>
       </div>

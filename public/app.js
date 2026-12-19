@@ -173,6 +173,95 @@ function renderGallery() {
   });
 }
 
+function renderExtras() {
+  const grid = document.getElementById('extrasGrid');
+  if (!grid) return;
+  const items = ((state.site && state.site.extrasSection && state.site.extrasSection.items) || []).filter(
+    (item) => item.available !== false
+  );
+  if (items.length === 0) {
+    grid.innerHTML = '<p>Сейчас нет доступных позиций.</p>';
+    return;
+  }
+
+  grid.innerHTML = items
+    .map((item) => {
+      const weights = Array.isArray(item.weights) && item.weights.length ? item.weights : [1];
+      const defaultW = weights.includes(1) ? 1 : weights[0];
+      const wUnit = item.weightUnit || 'кг';
+      const total = Math.round(Number(item.price || 0) * Number(defaultW));
+      return `
+        <article class="extra-card" data-extra-id="${item.id}">
+          <div class="extra-media">
+            <img src="${resolveAssetUrl(item.image_url || 'uploads/pelmeni-classic.jpg')}" alt="${escapeHtml(item.title)}" loading="lazy" />
+          </div>
+          <div class="extra-body">
+            <h3>${escapeHtml(item.title)}</h3>
+            <p>${escapeHtml(item.description)}</p>
+            <div class="extra-weights">
+              ${weights
+                .map(
+                  (w) =>
+                    `<button type="button" class="weight-pill ${Number(w) === Number(defaultW) ? 'active' : ''}" data-weight="${w}">${w} ${escapeHtml(wUnit)}</button>`
+                )
+                .join('')}
+            </div>
+            <div class="extra-foot">
+              <span class="price" data-extra-price="${item.id}">${total} ₽ <small style="font-weight:400;font-size:0.8em;color:var(--muted);">(${item.price} ${escapeHtml(item.unit || '₽/кг')})</small></span>
+              <button type="button" class="btn btn-primary btn-sm" data-add-extra="${item.id}">В корзину</button>
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+
+  grid.querySelectorAll('.extra-card').forEach((card) => {
+    const id = Number(card.dataset.extraId);
+    const item = items.find((x) => Number(x.id) === id);
+    if (!item) return;
+    let selectedWeight = Number(card.querySelector('.weight-pill.active')?.dataset.weight || 1);
+
+    card.querySelectorAll('.weight-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        card.querySelectorAll('.weight-pill').forEach((p) => p.classList.remove('active'));
+        pill.classList.add('active');
+        selectedWeight = Number(pill.dataset.weight);
+        const total = Math.round(Number(item.price || 0) * selectedWeight);
+        const priceEl = card.querySelector(`[data-extra-price="${id}"]`);
+        if (priceEl) {
+          priceEl.innerHTML = `${total} ₽ <small style="font-weight:400;font-size:0.8em;color:var(--muted);">(${item.price} ${escapeHtml(item.unit || '₽/кг')})</small>`;
+        }
+      });
+    });
+
+    card.querySelector(`[data-add-extra="${id}"]`)?.addEventListener('click', () => {
+      const total = Math.round(Number(item.price || 0) * selectedWeight);
+      addToCart({
+        title: item.title,
+        price: total,
+        quantity: 1,
+        details: `${selectedWeight} ${item.weightUnit || 'кг'}`
+      });
+    });
+  });
+}
+
+function openMaxContact(withOrderText = false) {
+  if (withOrderText && state.lastOrderText) {
+    navigator.clipboard?.writeText(state.lastOrderText).catch(() => {});
+    showToast('Текст заказа скопирован — вставьте в чат MAX');
+  }
+  const url = (state.settings && state.settings.max_url || '').trim();
+  if (url) {
+    window.open(url, '_blank', 'noopener');
+    return;
+  }
+  const qr = resolveAssetUrl((state.settings && state.settings.max_qr_image) || 'uploads/max-qr.jpg');
+  document.getElementById('lightboxImg').src = qr;
+  document.getElementById('lightbox').classList.remove('hidden');
+}
+
 function applySettings() {
   const s = state.settings;
   if (s.brand_name) document.getElementById('headerBrandName').textContent = s.brand_name;
@@ -180,6 +269,8 @@ function applySettings() {
   if (s.delivery_info) document.getElementById('deliveryInfoText').textContent = s.delivery_info;
   if (s.city) document.getElementById('contactCity').textContent = s.city;
   if (s.preorder_days) document.getElementById('preorderDaysText').textContent = s.preorder_days;
+  const maxQrImg = document.getElementById('contactMaxQrImg');
+  if (maxQrImg && s.max_qr_image) maxQrImg.src = resolveAssetUrl(s.max_qr_image);
 
   const phoneEl = document.getElementById('contactPhone');
   if (s.phone) {
@@ -392,6 +483,7 @@ function applySiteConfig(site) {
       setText('navConstructor', site.header.nav.constructor);
       setText('navGallery', site.header.nav.gallery);
       setText('navAbout', site.header.nav.about);
+      setText('navExtras', site.header.nav.extras);
       setText('navContacts', site.header.nav.contacts);
     }
   }
@@ -494,6 +586,11 @@ function applySiteConfig(site) {
     setText('galleryEyebrow', site.gallerySection.eyebrow);
     setText('galleryTitle', site.gallerySection.title);
     setText('galleryLead', site.gallerySection.lead);
+  }
+  if (site.extrasSection) {
+    setText('extrasEyebrow', site.extrasSection.eyebrow);
+    setText('extrasTitle', site.extrasSection.title);
+    setText('extrasLead', site.extrasSection.lead);
   }
   if (site.contactsSection) {
     setText('contactsEyebrow', site.contactsSection.eyebrow);
@@ -598,6 +695,7 @@ async function init() {
     renderProducts();
     renderFillings();
     renderGallery();
+    renderExtras();
     updateConstructorSummary();
     updateCartBadge();
   } catch (err) {
@@ -753,6 +851,10 @@ async function init() {
       showToast('Не удалось скопировать');
     }
   });
+
+  document.getElementById('contactMaxBtn')?.addEventListener('click', () => openMaxContact(false));
+  document.getElementById('contactMaxQrCard')?.addEventListener('click', () => openMaxContact(false));
+  document.getElementById('successMaxBtn')?.addEventListener('click', () => openMaxContact(true));
 }
 
 init();

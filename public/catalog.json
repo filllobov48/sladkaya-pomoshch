@@ -224,6 +224,9 @@
   "settings": {
     "brand_name": "Сладкая помощь",
     "baker_name": "Наталья",
+    "max_url": "",
+    "max_qr_image": "uploads/max-qr.jpg",
+    "max_label": "Наталья Рыжкова",
     "city": "Ваш город (укажите в админке)",
     "phone": "+7 (999) 000-00-00",
     "telegram_username": "natasha_cakes",
@@ -270,6 +273,7 @@
       { "id": "fillings", "label": "Популярные начинки", "visible": true },
       { "id": "constructor", "label": "Конструктор торта", "visible": true },
       { "id": "gallery", "label": "Работы Натальи", "visible": true },
+      { "id": "extras", "label": "Доп. услуги (Пельмени)", "visible": true },
       { "id": "contacts", "label": "Контакты и доставка", "visible": true }
     ],
     "customBlocks": [],
@@ -283,6 +287,7 @@
         "constructor": "Конструктор",
         "gallery": "Работы",
         "about": "О Наталье",
+        "extras": "Доп. услуги",
         "contacts": "Контакты"
       }
     },
@@ -388,6 +393,79 @@
       "title": "Работы Натальи",
       "lead": "Все торты и десерты на фото приготовлены вручную. Нажмите на фото, чтобы рассмотреть поближе.",
       "maxItems": 12
+    },
+    "extrasSection": {
+      "eyebrow": "Домашняя кухня",
+      "title": "Дополнительные услуги — Домашние пельмени",
+      "lead": "Лепим вручную из отборного мяса и тонкого домашнего теста. Выберите начинку и вес — можно заказать вместе с тортом или отдельно.",
+      "items": [
+        {
+          "id": 1,
+          "title": "Пельмени «Классические» (свинина + говядина)",
+          "description": "Сочный фарш из домашней свинины и говядины с репчатым луком и чёрным перцем.",
+          "price": 650,
+          "unit": "₽/кг",
+          "weights": [0.5, 1, 1.5, 2],
+          "weightUnit": "кг",
+          "image_url": "uploads/pelmeni-classic.jpg",
+          "available": true
+        },
+        {
+          "id": 2,
+          "title": "Пельмени с говядиной",
+          "description": "Отборная говядина, лук, ароматные специи и тонкое эластичное тесто.",
+          "price": 750,
+          "unit": "₽/кг",
+          "weights": [0.5, 1, 1.5, 2],
+          "weightUnit": "кг",
+          "image_url": "uploads/pelmeni-classic.jpg",
+          "available": true
+        },
+        {
+          "id": 3,
+          "title": "Пельмени с курицей / индейкой",
+          "description": "Нежный диетический фарш из филе птицы — отлично подходит для детей.",
+          "price": 600,
+          "unit": "₽/кг",
+          "weights": [0.5, 1, 1.5, 2],
+          "weightUnit": "кг",
+          "image_url": "uploads/pelmeni-herbs.jpg",
+          "available": true
+        },
+        {
+          "id": 4,
+          "title": "Пельмени со свининой и зеленью",
+          "description": "Свиной фарш с добавлением свежего укропа и петрушки.",
+          "price": 650,
+          "unit": "₽/кг",
+          "weights": [0.5, 1, 1.5, 2],
+          "weightUnit": "кг",
+          "image_url": "uploads/pelmeni-herbs.jpg",
+          "available": true
+        },
+        {
+          "id": 5,
+          "title": "Вареники с картошкой и жареным луком",
+          "description": "Домашнее картофельное пюре с золотистым жареным лучком.",
+          "price": 450,
+          "unit": "₽/кг",
+          "weights": [0.5, 1, 1.5, 2],
+          "weightUnit": "кг",
+          "image_url": "uploads/pelmeni-classic.jpg",
+          "available": true
+        },
+        {
+          "id": 6,
+          "title": "Вареники с творогом / вишней",
+          "description": "Нежный фермерский творог или сочная вишня в тонком тесте.",
+          "price": 550,
+          "unit": "₽/кг",
+          "weights": [0.5, 1, 1.5, 2],
+          "weightUnit": "кг",
+          "image_url": "uploads/pelmeni-classic.jpg",
+          "available": true
+        }
+      ]
     },
     "contactsSection": {
       "eyebrow": "Доставка и связь",

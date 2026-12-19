@@ -52,6 +52,7 @@
         <button type="button" class="tab-btn" data-tab="products">Каталог</button>
         <button type="button" class="tab-btn" data-tab="fillings">Начинки</button>
         <button type="button" class="tab-btn" data-tab="gallery">Галерея</button>
+        <button type="button" class="tab-btn" data-tab="extras">Доп. услуги (Пельмени)</button>
         <button type="button" class="tab-btn" data-tab="settings">Контакты и публикация</button>
         <button type="button" class="tab-btn" data-tab="orders">Заказы</button>
       </div>
@@ -196,6 +197,21 @@
         <div id="adminGalleryList" class="admin-gallery-grid"></div>
       </section>
 
+      <!-- Extras (Pelmeni) -->
+      <section id="tab-extras" class="tab-panel hidden">
+        <div class="panel-head">
+          <h2>Доп. услуги — Пельмени и вареники</h2>
+          <button type="button" id="addExtraBtn" class="btn btn-primary btn-sm">+ Добавить начинку / услугу</button>
+        </div>
+        <div class="settings-card" style="margin-bottom:14px;">
+          <div class="two-cols">
+            <div class="field-group"><label>Заголовок раздела</label><input type="text" id="extrasTitleInput" /></div>
+            <div class="field-group"><label>Описание раздела</label><input type="text" id="extrasLeadInput" /></div>
+          </div>
+        </div>
+        <div id="adminExtrasList" class="admin-products-grid"></div>
+      </section>
+
       <!-- Settings & Publish -->
       <section id="tab-settings" class="tab-panel hidden">
         <div class="panel-head">
@@ -210,6 +226,9 @@
             <div class="field-group"><label for="setTelegram">Telegram (без @)</label><input type="text" id="setTelegram" name="telegram_username" /></div>
             <div class="field-group"><label for="setWhatsapp">WhatsApp (только цифры, с 7...)</label><input type="text" id="setWhatsapp" name="whatsapp_phone" /></div>
             <div class="field-group"><label for="setPreorderDays">Предзаказ (дней)</label><input type="number" id="setPreorderDays" name="preorder_days" min="0" max="30" /></div>
+            <div class="field-group"><label for="setMaxUrl">MAX — ссылка на чат (https://max.ru/...)</label><input type="text" id="setMaxUrl" name="max_url" placeholder="https://max.ru/u/..." /></div>
+            <div class="field-group"><label for="setMaxQr">MAX — путь к QR-коду</label><input type="text" id="setMaxQr" name="max_qr_image" /></div>
+            <div class="field-group"><label for="maxQrFile">Загрузить новый QR-код MAX</label><input type="file" id="maxQrFile" accept="image/*" /></div>
           </div>
           <div class="field-group">
             <label for="setDeliveryInfo">Условия доставки и самовывоза</label>
@@ -351,6 +370,38 @@
         <input type="file" id="cbImageFile" accept="image/*" style="margin-top:6px;" />
       </div>
       <button type="submit" class="btn btn-primary btn-full">Сохранить блок</button>
+    </form>
+  </div>
+
+  <!-- Extra Item Modal -->
+  <div class="modal-backdrop hidden" id="extraModal">
+    <form id="extraForm" class="modal-card">
+      <div class="modal-head">
+        <h3 id="extraModalTitle">Начинка / Доп. услуга</h3>
+        <button type="button" class="icon-btn" id="closeExtraModal">✕</button>
+      </div>
+      <input type="hidden" id="extraId" />
+      <div class="two-cols">
+        <div class="field-group"><label for="extraTitle">Название *</label><input type="text" id="extraTitle" required /></div>
+        <div class="field-group"><label for="extraPrice">Цена (₽/кг) *</label><input type="number" id="extraPrice" required min="0" /></div>
+        <div class="field-group"><label for="extraWeights">Варианты веса (через запятую)</label><input type="text" id="extraWeights" value="0.5, 1, 1.5, 2" /></div>
+        <div class="field-group"><label for="extraWeightUnit">Единица веса</label><input type="text" id="extraWeightUnit" value="кг" /></div>
+      </div>
+      <div class="field-group">
+        <label for="extraAvailable">Наличие</label>
+        <select id="extraAvailable">
+          <option value="1">В наличии (показывать на сайте)</option>
+          <option value="0">Нет в наличии (скрыть)</option>
+        </select>
+      </div>
+      <div class="field-group"><label for="extraDesc">Описание начинки</label><textarea id="extraDesc" rows="2"></textarea></div>
+      <div class="field-group">
+        <label for="extraImageFile">Фотография (загрузить новую)</label>
+        <input type="file" id="extraImageFile" accept="image/*" />
+        <input type="text" id="extraImageUrl" placeholder="uploads/pelmeni-classic.jpg" style="margin-top:6px;" />
+        <img id="extraImagePreview" class="upload-preview hidden" src="" alt="Превью" />
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Сохранить</button>
     </form>
   </div>
 
