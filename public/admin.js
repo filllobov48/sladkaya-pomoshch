@@ -412,7 +412,7 @@ function renderOrders() {
   const list = document.getElementById('ordersList');
   if (appMode === 'static') {
     list.innerHTML =
-      '<div class="settings-card"><p>В режиме GitHub Pages заявки от клиентов сразу приходят вам в <strong>Telegram</strong> и <strong>WhatsApp</strong> с готовым текстом заказа.</p></div>';
+      '<div class="settings-card"><p>В режиме GitHub Pages заявки от клиентов сразу приходят вам в <strong>MAX</strong> и <strong>ВКонтакте</strong> с готовым текстом заказа.</p></div>';
     return;
   }
   const filter = document.getElementById('orderStatusFilter').value;
@@ -656,7 +656,7 @@ function openCustomBlockModal(id = null) {
 function fillSettingsForm() {
   const form = document.getElementById('settingsForm');
   const s = catalogData.settings || {};
-  ['brand_name', 'baker_name', 'city', 'phone', 'telegram_username', 'whatsapp_phone', 'delivery_info', 'preorder_days', 'max_url', 'max_qr_image'].forEach((k) => {
+  ['brand_name', 'baker_name', 'city', 'phone', 'vk_url', 'delivery_info', 'preorder_days', 'max_url', 'max_qr_image'].forEach((k) => {
     if (form.elements[k]) form.elements[k].value = s[k] || '';
   });
 }

@@ -267,6 +267,15 @@ function openMaxContact(withOrderText = false) {
   document.getElementById('lightbox').classList.remove('hidden');
 }
 
+function openVkContact(withOrderText = false) {
+  if (withOrderText && state.lastOrderText) {
+    navigator.clipboard?.writeText(state.lastOrderText).catch(() => {});
+    showToast('Текст заказа скопирован — вставьте в сообщение ВКонтакте');
+  }
+  const url = ((state.settings && state.settings.vk_url) || 'https://vk.ru/id31025360').trim();
+  if (url) window.open(url, '_blank', 'noopener');
+}
+
 function applySettings() {
   const s = state.settings;
   if (s.brand_name) document.getElementById('headerBrandName').textContent = s.brand_name;
@@ -283,14 +292,11 @@ function applySettings() {
     phoneEl.href = `tel:${s.phone.replace(/[^\d+]/g, '')}`;
   }
 
-  const tgBtn = document.getElementById('contactTelegramBtn');
-  if (s.telegram_username) {
-    tgBtn.href = `https://t.me/${s.telegram_username.replace(/^@/, '')}`;
-  }
-
-  const waBtn = document.getElementById('contactWhatsappBtn');
-  if (s.whatsapp_phone) {
-    waBtn.href = `https://wa.me/${s.whatsapp_phone.replace(/\D/g, '')}`;
+  const vkBtn = document.getElementById('contactVkBtn');
+  if (vkBtn) {
+    const vkUrl = (s.vk_url || '').trim();
+    if (vkUrl) vkBtn.href = vkUrl;
+    vkBtn.classList.toggle('hidden', !vkUrl);
   }
 
   const days = Math.max(0, Number(s.preorder_days) || 2);
@@ -441,15 +447,10 @@ function buildStaticOrder(payload) {
   ].filter((v) => v !== null);
 
   const message_text = lines.join('\n');
-  const encoded = encodeURIComponent(message_text);
-  const tgUser = String(state.settings.telegram_username || '').replace(/^@/, '');
-  const waPhone = String(state.settings.whatsapp_phone || '').replace(/\D/g, '');
 
   return {
     order: { order_number, total_price },
-    message_text,
-    telegram_link: tgUser ? `https://t.me/${tgUser}?text=${encoded}` : '',
-    whatsapp_link: waPhone ? `https://wa.me/${waPhone}?text=${encoded}` : ''
+    message_text
   };
 }
 
@@ -830,16 +831,13 @@ async function init() {
 
       const successNote = document.querySelector('#orderSuccessBox p');
       if (successNote && state.staticMode) {
-        successNote.textContent = 'Нажмите «Отправить заказ в MAX» ниже — откроется MAX с готовым текстом заказа (также текст уже скопирован в буфер).';
+        successNote.textContent = 'Нажмите «Отправить заказ в MAX» или «Отправить заказ во ВКонтакте» ниже — текст заказа уже скопирован в буфер, просто вставьте его в чат.';
       }
 
-      const tgLink = document.getElementById('successTelegramLink');
-      tgLink.href = data.telegram_link || '#';
-      tgLink.classList.toggle('hidden', !data.telegram_link);
-
-      const waLink = document.getElementById('successWhatsappLink');
-      waLink.href = data.whatsapp_link || '#';
-      waLink.classList.toggle('hidden', !data.whatsapp_link);
+      const vkSuccessBtn = document.getElementById('successVkBtn');
+      if (vkSuccessBtn) {
+        vkSuccessBtn.classList.toggle('hidden', !(state.settings && state.settings.vk_url && state.settings.vk_url.trim()));
+      }
 
       document.getElementById('orderSuccessBox').classList.remove('hidden');
       showToast('Заказ отправлен!');
@@ -863,6 +861,7 @@ async function init() {
   document.getElementById('contactMaxBtn')?.addEventListener('click', () => openMaxContact(false));
   document.getElementById('contactMaxQrCard')?.addEventListener('click', () => openMaxContact(false));
   document.getElementById('successMaxBtn')?.addEventListener('click', () => openMaxContact(true));
+  document.getElementById('successVkBtn')?.addEventListener('click', () => openVkContact(true));
 }
 
 init();
