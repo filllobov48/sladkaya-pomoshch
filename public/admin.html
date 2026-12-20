@@ -47,6 +47,28 @@
     </header>
 
     <main class="container admin-main">
+      <section class="admin-stats-bar" aria-label="Статистика сайта">
+        <div class="stat-tile">
+          <span class="stat-tile-label">👥 Посетители</span>
+          <strong class="stat-tile-value" id="statVisitors">—</strong>
+          <small class="stat-tile-sub">уникальных людей</small>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-tile-label">👁 Просмотры</span>
+          <strong class="stat-tile-value" id="statVisits">—</strong>
+          <small class="stat-tile-sub">заходов на сайт</small>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-tile-label">🛒 Заказы</span>
+          <strong class="stat-tile-value" id="statOrders">—</strong>
+          <small class="stat-tile-sub">оформлено на сайте</small>
+        </div>
+        <div class="stat-tile stat-tile-actions">
+          <button type="button" id="refreshStatsBtn" class="btn btn-secondary btn-sm">↻ Обновить</button>
+          <small class="stat-tile-sub" id="statsSourceNote">Загрузка...</small>
+        </div>
+      </section>
+
       <div class="admin-tabs" role="tablist">
         <button type="button" class="tab-btn active" data-tab="builder">Конструктор сайта</button>
         <button type="button" class="tab-btn" data-tab="products">Каталог</button>

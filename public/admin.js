@@ -14,6 +14,9 @@ const PALETTES = {
   lavender: { bg: '#fcfaff', bgSoft: '#f2ecfa', surface: '#ffffff', ink: '#2d233a', berry: '#8e6bb8', berryDark: '#715199', caramel: '#c4849f' }
 };
 
+const STATS_API_BASE = 'https://abacus.jasoncameron.dev';
+const STATS_NS = 'sladkaya-pomoshch-ru-v1';
+
 let appMode = 'static'; // 'server' | 'static'
 let ordersCache = [];
 let catalogData = { products: [], fillings: [], settings: {}, gallery: [], site: null };
@@ -145,11 +148,68 @@ async function checkSession() {
   document.getElementById('adminApp').classList.add('hidden');
 }
 
+function readLocalStats() {
+  try {
+    return JSON.parse(localStorage.getItem('sp_local_stats') || '{}');
+  } catch {
+    return {};
+  }
+}
+
+async function fetchRemoteStat(key) {
+  const res = await fetch(`${STATS_API_BASE}/get/${STATS_NS}/${key}`, { cache: 'no-store' });
+  if (res.status === 404) return 0;
+  if (!res.ok) throw new Error('stats error');
+  const data = await res.json();
+  return Number(data.value) || 0;
+}
+
+async function loadStats() {
+  const elVisitors = document.getElementById('statVisitors');
+  const elVisits = document.getElementById('statVisits');
+  const elOrders = document.getElementById('statOrders');
+  const note = document.getElementById('statsSourceNote');
+  if (!elVisitors || !elVisits || !elOrders || !note) return;
+
+  note.textContent = 'Загрузка...';
+  if (appMode === 'server') {
+    try {
+      const data = await api('/api/admin/stats');
+      elVisitors.textContent = String(Number(data.visitors) || 0);
+      elVisits.textContent = String(Number(data.visits) || 0);
+      elOrders.textContent = String(Number(data.orders) || 0);
+      note.textContent = 'Серверная база';
+    } catch {
+      note.textContent = 'Ошибка загрузки';
+    }
+    return;
+  }
+
+  try {
+    const [visitors, visits, orders] = await Promise.all([
+      fetchRemoteStat('visitors'),
+      fetchRemoteStat('visits'),
+      fetchRemoteStat('orders')
+    ]);
+    elVisitors.textContent = String(visitors);
+    elVisits.textContent = String(visits);
+    elOrders.textContent = String(orders);
+    note.textContent = 'Общая статистика со всех устройств';
+  } catch {
+    const local = readLocalStats();
+    elVisitors.textContent = String(Number(local.visitors) || 0);
+    elVisits.textContent = String(Number(local.visits) || 0);
+    elOrders.textContent = String(Number(local.orders) || 0);
+    note.textContent = 'Только это устройство (нет связи со счётчиком)';
+  }
+}
+
 function showAdminApp() {
   document.getElementById('loginView').classList.add('hidden');
   document.getElementById('adminApp').classList.remove('hidden');
   document.getElementById('adminModeLabel').textContent =
     appMode === 'server' ? 'Серверный режим' : 'Режим GitHub Pages (конструктор)';
+  loadStats();
 }
 
 async function loadAll() {
@@ -763,7 +823,12 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ password })
     });
-    await checkSession();
+    await document.getElementById('refreshStatsBtn')?.addEventListener('click', async () => {
+  await loadStats();
+  showToast('Статистика обновлена');
+});
+
+checkSession();
   } catch (err) {
     errEl.textContent = err.message;
     errEl.classList.remove('hidden');
@@ -773,7 +838,12 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
 document.getElementById('logoutBtn').addEventListener('click', async () => {
   sessionStorage.removeItem('sp_static_auth');
   if (appMode === 'server') await api('/api/admin/logout', { method: 'POST' });
-  await checkSession();
+  await document.getElementById('refreshStatsBtn')?.addEventListener('click', async () => {
+  await loadStats();
+  showToast('Статистика обновлена');
+});
+
+checkSession();
 });
 
 document.querySelectorAll('.admin-tabs .tab-btn').forEach((btn) => {
@@ -807,7 +877,12 @@ document.getElementById('resetDraftBtn').addEventListener('click', async () => {
   if (!confirm('Сбросить несохранённые изменения черновика?')) return;
   localStorage.removeItem('sp_site_draft');
   pendingUploads = {};
-  await checkSession();
+  await document.getElementById('refreshStatsBtn')?.addEventListener('click', async () => {
+  await loadStats();
+  showToast('Статистика обновлена');
+});
+
+checkSession();
   showToast('Черновик сброшен');
 });
 
@@ -1014,6 +1089,11 @@ document.getElementById('changePasswordBtn').addEventListener('click', async () 
   saveDraft();
   document.getElementById('newAdminPassword').value = '';
   showToast('Пароль обновлён (нажмите «Опубликовать на сайт»)');
+});
+
+document.getElementById('refreshStatsBtn')?.addEventListener('click', async () => {
+  await loadStats();
+  showToast('Статистика обновлена');
 });
 
 checkSession();

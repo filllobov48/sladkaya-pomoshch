@@ -1,3 +1,6 @@
+const STATS_API_BASE = 'https://abacus.jasoncameron.dev';
+const STATS_NS = 'sladkaya-pomoshch-ru-v1';
+
 const state = {
   products: [],
   fillings: [],
@@ -648,6 +651,51 @@ function applySiteConfig(site) {
   }
 }
 
+function bumpLocalStat(key) {
+  try {
+    const raw = JSON.parse(localStorage.getItem('sp_local_stats') || '{}');
+    raw[key] = (Number(raw[key]) || 0) + 1;
+    localStorage.setItem('sp_local_stats', JSON.stringify(raw));
+  } catch {}
+}
+
+function hitRemoteStat(key) {
+  try {
+    fetch(`${STATS_API_BASE}/hit/${STATS_NS}/${key}`, { mode: 'cors', cache: 'no-store' }).catch(() => {});
+  } catch {}
+}
+
+function trackSiteVisit() {
+  try {
+    if (new URLSearchParams(location.search).get('preview') === '1') return;
+    const isUnique = !localStorage.getItem('sp_counted_visitor_v1');
+    const isNewSession = !sessionStorage.getItem('sp_counted_visit_v1');
+    if (!isUnique && !isNewSession) return;
+
+    localStorage.setItem('sp_counted_visitor_v1', '1');
+    sessionStorage.setItem('sp_counted_visit_v1', '1');
+
+    if (isUnique) bumpLocalStat('visitors');
+    if (isNewSession) bumpLocalStat('visits');
+
+    if (state.staticMode) {
+      if (isUnique) hitRemoteStat('visitors');
+      if (isNewSession) hitRemoteStat('visits');
+    } else {
+      fetch('/api/stats/visit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ unique: isUnique, visit: isNewSession })
+      }).catch(() => {});
+    }
+  } catch {}
+}
+
+function trackStaticOrder() {
+  bumpLocalStat('orders');
+  hitRemoteStat('orders');
+}
+
 async function init() {
   try {
     let data = null;
@@ -685,6 +733,7 @@ async function init() {
     if (adminLink) {
       adminLink.href = state.staticMode ? './admin.html' : '/admin';
     }
+    if (!isPreview) trackSiteVisit();
 
     state.products = data.products || [];
     state.fillings = data.fillings || [];
@@ -820,6 +869,7 @@ async function init() {
 
       state.cart = [];
       saveCart();
+      if (state.staticMode) trackStaticOrder();
       state.lastOrderText = data.message_text || '';
       if (state.lastOrderText) {
         navigator.clipboard?.writeText(state.lastOrderText).catch(() => {});
