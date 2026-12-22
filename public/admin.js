@@ -22,12 +22,12 @@ let ordersCache = [];
 let catalogData = { products: [], fillings: [], settings: {}, gallery: [], site: null };
 let pendingUploads = {}; // { 'uploads/file.jpg': { path: 'public/uploads/file.jpg', base64: '...' } }
 
-function showToast(text) {
+function showToast(text, duration = 3500) {
   const el = document.getElementById('toast');
   el.textContent = text;
   el.classList.remove('hidden');
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => el.classList.add('hidden'), 2800);
+  showToast._t = setTimeout(() => el.classList.add('hidden'), duration);
 }
 
 function escapeHtml(str) {
@@ -721,10 +721,33 @@ function fillSettingsForm() {
   });
 }
 
+function syncSettingsFromForm() {
+  const form = document.getElementById('settingsForm');
+  if (!form) return;
+  const fd = new FormData(form);
+  catalogData.settings = { ...catalogData.settings, ...Object.fromEntries(fd.entries()) };
+}
+
+function updateGhTokenStatus() {
+  const el = document.getElementById('ghTokenStatus');
+  const alertEl = document.getElementById('ghTokenAlert');
+  if (!el) return;
+  const saved = (localStorage.getItem('sp_gh_token') || '').trim();
+  if (saved) {
+    el.textContent = '🟢 Токен сохранён — кнопка «Опубликовать на сайт» готова к работе';
+    el.className = 'token-status token-ok';
+    if (alertEl) alertEl.classList.add('hidden');
+  } else {
+    el.textContent = '🔴 Токен не задан на этом устройстве — публикация не подключена';
+    el.className = 'token-status token-missing';
+  }
+}
+
 function loadGhConfigInputs() {
   document.getElementById('ghRepoInput').value = localStorage.getItem('sp_gh_repo') || 'filllobov48/sladkaya-pomoshch';
   document.getElementById('ghBranchInput').value = localStorage.getItem('sp_gh_branch') || 'main';
   document.getElementById('ghTokenInput').value = localStorage.getItem('sp_gh_token') || '';
+  updateGhTokenStatus();
 }
 
 async function githubPutFile(repo, branch, token, path, base64Content, message) {
@@ -755,6 +778,9 @@ async function githubPutFile(repo, branch, token, path, base64Content, message) 
 }
 
 async function publishSite() {
+  syncSettingsFromForm();
+  saveDraft();
+
   if (appMode === 'server') {
     await api('/api/admin/settings', {
       method: 'PUT',
@@ -768,14 +794,32 @@ async function publishSite() {
     return;
   }
 
-  const token = localStorage.getItem('sp_gh_token') || document.getElementById('ghTokenInput').value.trim();
-  const repo = (localStorage.getItem('sp_gh_repo') || document.getElementById('ghRepoInput').value).trim();
-  const branch = (localStorage.getItem('sp_gh_branch') || document.getElementById('ghBranchInput').value).trim() || 'main';
+  const inputToken = document.getElementById('ghTokenInput').value.trim();
+  const token = inputToken || (localStorage.getItem('sp_gh_token') || '').trim();
+  const repo = (document.getElementById('ghRepoInput').value || localStorage.getItem('sp_gh_repo') || 'filllobov48/sladkaya-pomoshch').trim();
+  const branch = (document.getElementById('ghBranchInput').value || localStorage.getItem('sp_gh_branch') || 'main').trim() || 'main';
+
+  if (inputToken) {
+    localStorage.setItem('sp_gh_token', inputToken);
+    localStorage.setItem('sp_gh_repo', repo);
+    localStorage.setItem('sp_gh_branch', branch);
+    updateGhTokenStatus();
+  }
+
+  const alertEl = document.getElementById('ghTokenAlert');
   if (!token) {
-    document.querySelector('[data-tab="settings"]').click();
-    showToast('Укажите GitHub Token в разделе «Контакты и публикация»');
+    document.querySelector('[data-tab="settings"]')?.click();
+    if (alertEl) {
+      alertEl.textContent = 'Чтобы публиковать изменения с этого устройства, вставьте GitHub Token ниже и нажмите «Сохранить токен».';
+      alertEl.classList.remove('hidden');
+    }
+    const card = document.getElementById('ghPublishCard');
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.getElementById('ghTokenInput')?.focus();
+    showToast('Сначала укажите GitHub Token (см. блок ниже)', 5000);
     return;
   }
+  if (alertEl) alertEl.classList.add('hidden');
 
   const btn = document.getElementById('publishSiteBtn');
   btn.disabled = true;
@@ -793,9 +837,9 @@ async function publishSite() {
     const b64 = btoa(bin);
     await githubPutFile(repo, branch, token, 'public/catalog.json', b64, 'Update site constructor from admin');
     saveDraft();
-    showToast('Опубликовано! Сайт обновится через ~30 секунд.');
+    showToast('Опубликовано! Сайт обновится через ~30 секунд.', 4500);
   } catch (err) {
-    showToast(`Ошибка публикации: ${err.message}`);
+    showToast(`Ошибка публикации: ${err.message}`, 5000);
   } finally {
     btn.disabled = false;
     btn.textContent = '🚀 Опубликовать на сайт';
@@ -823,12 +867,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ password })
     });
-    await document.getElementById('refreshStatsBtn')?.addEventListener('click', async () => {
-  await loadStats();
-  showToast('Статистика обновлена');
-});
-
-checkSession();
+    await checkSession();
   } catch (err) {
     errEl.textContent = err.message;
     errEl.classList.remove('hidden');
@@ -838,12 +877,7 @@ checkSession();
 document.getElementById('logoutBtn').addEventListener('click', async () => {
   sessionStorage.removeItem('sp_static_auth');
   if (appMode === 'server') await api('/api/admin/logout', { method: 'POST' });
-  await document.getElementById('refreshStatsBtn')?.addEventListener('click', async () => {
-  await loadStats();
-  showToast('Статистика обновлена');
-});
-
-checkSession();
+  await checkSession();
 });
 
 document.querySelectorAll('.admin-tabs .tab-btn').forEach((btn) => {
@@ -867,6 +901,7 @@ document.querySelectorAll('[data-palette]').forEach((btn) => {
 });
 
 document.getElementById('previewSiteBtn').addEventListener('click', () => {
+  syncSettingsFromForm();
   saveDraft();
   window.open('./index.html?preview=1', '_blank');
 });
@@ -877,12 +912,7 @@ document.getElementById('resetDraftBtn').addEventListener('click', async () => {
   if (!confirm('Сбросить несохранённые изменения черновика?')) return;
   localStorage.removeItem('sp_site_draft');
   pendingUploads = {};
-  await document.getElementById('refreshStatsBtn')?.addEventListener('click', async () => {
-  await loadStats();
-  showToast('Статистика обновлена');
-});
-
-checkSession();
+  await checkSession();
   showToast('Черновик сброшен');
 });
 
@@ -1037,11 +1067,18 @@ document.getElementById('galleryUploadInput').addEventListener('change', async (
   showToast('Фото добавлены в галерею');
 });
 
-document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+const settingsFormEl = document.getElementById('settingsForm');
+settingsFormEl.addEventListener('input', () => {
+  syncSettingsFromForm();
+  saveDraft();
+});
+settingsFormEl.addEventListener('change', () => {
+  syncSettingsFromForm();
+  saveDraft();
+});
+settingsFormEl.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const fd = new FormData(e.target);
-  const payload = Object.fromEntries(fd.entries());
-  catalogData.settings = { ...catalogData.settings, ...payload };
+  syncSettingsFromForm();
   saveDraft();
   if (appMode === 'server') {
     await api('/api/admin/settings', {
@@ -1049,14 +1086,17 @@ document.getElementById('settingsForm').addEventListener('submit', async (e) => 
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(catalogData.settings)
     });
+    showToast('Контакты сохранены на сервере');
+    return;
   }
-  showToast('Контакты применены');
+  showToast('Контакты сохранены в черновик. Нажмите «🚀 Опубликовать на сайт», чтобы обновить сайт.', 4500);
 });
 
 document.getElementById('saveGhConfigBtn').addEventListener('click', () => {
   localStorage.setItem('sp_gh_repo', document.getElementById('ghRepoInput').value.trim());
   localStorage.setItem('sp_gh_branch', document.getElementById('ghBranchInput').value.trim());
   localStorage.setItem('sp_gh_token', document.getElementById('ghTokenInput').value.trim());
+  updateGhTokenStatus();
   showToast('Настройки GitHub сохранены в браузере');
 });
 

@@ -258,8 +258,10 @@
           <button type="submit" class="btn btn-primary">Применить контакты</button>
         </form>
 
-        <div class="settings-card" style="margin-top:16px;">
+        <div class="settings-card" id="ghPublishCard" style="margin-top:16px;">
           <h3>🚀 Публикация на GitHub Pages</h3>
+          <p id="ghTokenStatus" class="token-status"></p>
+          <p id="ghTokenAlert" class="error-text hidden"></p>
           <p class="muted-note">Чтобы кнопка «Опубликовать на сайт» сразу сохраняла изменения на GitHub Pages, укажите токен GitHub (хранится только в этом браузере).</p>
           <div class="two-cols">
             <div class="field-group"><label>Репозиторий (owner/repo)</label><input type="text" id="ghRepoInput" value="filllobov48/sladkaya-pomoshch" /></div>
@@ -271,6 +273,7 @@
           </div>
           <div class="admin-head-actions">
             <button type="button" id="saveGhConfigBtn" class="btn btn-secondary btn-sm">Сохранить токен</button>
+            <a href="https://github.com/settings/tokens/new?scopes=repo&description=SladkayaPomoshchAdmin" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">🔑 Создать токен на GitHub</a>
             <button type="button" id="downloadCatalogBtn" class="btn btn-ghost btn-sm">⬇ Скачать catalog.json</button>
             <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
               ⬆ Загрузить catalog.json

@@ -43,9 +43,19 @@
 
 .admin-head-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.6rem;
   align-items: center;
 }
+
+.token-status {
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin: 0 0 0.6rem;
+}
+
+.token-ok { color: #16794a; }
+.token-missing { color: #b42318; }
 
 .admin-main {
   padding: 2rem 0 4rem;
@@ -204,8 +214,40 @@
 }
 
 @media (max-width: 860px) {
+  .site-header {
+    position: static;
+  }
+
+  .site-header .header-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.7rem;
+  }
+
+  .admin-head-actions {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  #publishSiteBtn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .two-cols {
+    grid-template-columns: 1fr;
+  }
+
   .admin-products-grid {
     grid-template-columns: 1fr;
+  }
+
+  .toast {
+    max-width: calc(100vw - 24px);
+    text-align: center;
+    z-index: 200;
   }
 }
 
