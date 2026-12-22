@@ -129,7 +129,7 @@ async function checkSession() {
   } catch {
     // Check if static catalog.json exists (GitHub Pages mode)
     try {
-      const res = await fetch('./catalog.json');
+      const res = await fetch('./catalog.json?v=' + Date.now(), { cache: 'no-store' });
       if (res.ok) {
         appMode = 'static';
         const base = await res.json();

@@ -20,7 +20,7 @@ function resolveAssetUrl(url) {
 }
 
 const FORMAT_CONFIG = {
-  cake: { label: 'Торт на заказ', basePrice: 1500, hasWeight: true, unit: 'кг' },
+  cake: { label: 'Торт на заказ', basePrice: 1800, hasWeight: true, unit: 'кг' },
   bento: { label: 'Бенто-торт (~0,5 кг)', basePrice: 1200, hasWeight: false, unit: 'шт' },
   roll: { label: 'Меренговый рулет (~0,5 кг)', basePrice: 1000, hasWeight: false, unit: 'шт' },
   trifles: { label: 'Трайфлы / капкейки (9 шт)', basePrice: 1800, hasWeight: false, unit: 'набор' }
@@ -723,7 +723,7 @@ async function init() {
       }
     }
     if (!data) {
-      const res = await fetch('./catalog.json');
+      const res = await fetch('./catalog.json?v=' + Date.now(), { cache: 'no-store' });
       if (!res.ok) throw new Error('Не удалось загрузить catalog.json');
       data = await res.json();
       state.staticMode = true;

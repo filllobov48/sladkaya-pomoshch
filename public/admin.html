@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
-  <link rel="stylesheet" href="./admin.css" />
+  <link rel="stylesheet" href="./styles.css?v=20261222" />
+  <link rel="stylesheet" href="./admin.css?v=20261222" />
 </head>
 <body>
   <div id="loginView" class="login-wrap">
@@ -239,26 +239,8 @@
         <div class="panel-head">
           <h2>Контакты и публикация</h2>
         </div>
-        <form id="settingsForm" class="settings-card">
-          <div class="two-cols">
-            <div class="field-group"><label for="setBrandName">Название кондитерской</label><input type="text" id="setBrandName" name="brand_name" /></div>
-            <div class="field-group"><label for="setBakerName">Имя кондитера</label><input type="text" id="setBakerName" name="baker_name" /></div>
-            <div class="field-group"><label for="setCity">Город</label><input type="text" id="setCity" name="city" /></div>
-            <div class="field-group"><label for="setPhone">Телефон</label><input type="text" id="setPhone" name="phone" /></div>
-            <div class="field-group"><label for="setVkUrl">ВКонтакте — ссылка (https://vk.ru/...)</label><input type="text" id="setVkUrl" name="vk_url" placeholder="https://vk.ru/..." /></div>
-            <div class="field-group"><label for="setPreorderDays">Предзаказ (дней)</label><input type="number" id="setPreorderDays" name="preorder_days" min="0" max="30" /></div>
-            <div class="field-group"><label for="setMaxUrl">MAX — ссылка на чат (https://max.ru/...)</label><input type="text" id="setMaxUrl" name="max_url" placeholder="https://max.ru/u/..." /></div>
-            <div class="field-group"><label for="setMaxQr">MAX — путь к QR-коду</label><input type="text" id="setMaxQr" name="max_qr_image" /></div>
-            <div class="field-group"><label for="maxQrFile">Загрузить новый QR-код MAX</label><input type="file" id="maxQrFile" accept="image/*" /></div>
-          </div>
-          <div class="field-group">
-            <label for="setDeliveryInfo">Условия доставки и самовывоза</label>
-            <textarea id="setDeliveryInfo" name="delivery_info" rows="3"></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary">Применить контакты</button>
-        </form>
 
-        <div class="settings-card" id="ghPublishCard" style="margin-top:16px;">
+        <div class="settings-card" id="ghPublishCard" style="margin-bottom:16px;">
           <h3>🚀 Публикация на GitHub Pages</h3>
           <p id="ghTokenStatus" class="token-status"></p>
           <p id="ghTokenAlert" class="error-text hidden"></p>
@@ -281,6 +263,25 @@
             </label>
           </div>
         </div>
+
+        <form id="settingsForm" class="settings-card">
+          <div class="two-cols">
+            <div class="field-group"><label for="setBrandName">Название кондитерской</label><input type="text" id="setBrandName" name="brand_name" /></div>
+            <div class="field-group"><label for="setBakerName">Имя кондитера</label><input type="text" id="setBakerName" name="baker_name" /></div>
+            <div class="field-group"><label for="setCity">Город</label><input type="text" id="setCity" name="city" /></div>
+            <div class="field-group"><label for="setPhone">Телефон</label><input type="text" id="setPhone" name="phone" /></div>
+            <div class="field-group"><label for="setVkUrl">ВКонтакте — ссылка (https://vk.ru/...)</label><input type="text" id="setVkUrl" name="vk_url" placeholder="https://vk.ru/..." /></div>
+            <div class="field-group"><label for="setPreorderDays">Предзаказ (дней)</label><input type="number" id="setPreorderDays" name="preorder_days" min="0" max="30" /></div>
+            <div class="field-group"><label for="setMaxUrl">MAX — ссылка на чат (https://max.ru/...)</label><input type="text" id="setMaxUrl" name="max_url" placeholder="https://max.ru/u/..." /></div>
+            <div class="field-group"><label for="setMaxQr">MAX — путь к QR-коду</label><input type="text" id="setMaxQr" name="max_qr_image" /></div>
+            <div class="field-group"><label for="maxQrFile">Загрузить новый QR-код MAX</label><input type="file" id="maxQrFile" accept="image/*" /></div>
+          </div>
+          <div class="field-group">
+            <label for="setDeliveryInfo">Условия доставки и самовывоза</label>
+            <textarea id="setDeliveryInfo" name="delivery_info" rows="3"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Применить контакты</button>
+        </form>
 
         <div class="settings-card" style="margin-top:16px;">
           <h3>🔐 Пароль админки (для режима GitHub Pages)</h3>
@@ -430,6 +431,6 @@
   </div>
 
   <div class="toast hidden" id="toast"></div>
-  <script type="module" src="./admin.js"></script>
+  <script type="module" src="./admin.js?v=20261222"></script>
 </body>
 </html>
